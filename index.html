@@ -72,7 +72,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 #types{padding-block:12px 18px!important}
 .mine{display:flex;width:100%;align-items:end;justify-content:space-between;gap:16px;padding:18px;margin-bottom:30px;border-radius:14px;background:var(--deep);color:#fff;text-align:start}
 .mine b{font-size:20px;line-height:1.2;font-weight:700}.mine span{font-weight:600;text-align:end}
-#dock .alt[aria-current=true],#stockbtn[aria-current=true]{background:var(--blue);color:#fff}
+#dock .alt[aria-current=true],#dock .alt[aria-current=page],#stockbtn[aria-current=true]{background:var(--blue);color:#fff}
 #stockbtn,#scanbtn{flex:none;padding:0 22px;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:700}#stockbtn{background:var(--deep);color:#fff}
 #note{background:var(--ink);padding:12px 16px;border-radius:12px;margin:12px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:7;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 32px);padding:4px 6px 4px 18px;border-radius:26px;background:var(--ink);font-weight:600;font-size:15px}
@@ -282,7 +282,7 @@ function paintStock(){
 let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||busy[c.set.id]||wait4[c.set.id]?k+(owned(c,ver)?c.set.id+c.id+' ':''):k,'');
 // Your own collections. "by" follows a Pokémon or illustrator, so new sets join by themselves;
 // "add" and "drop" are cards put in or taken out by hand, as "set/number".
-let cols=[],col=null,adding=null,have='';const memo=new Map;
+let cols=[],col=null,adding=null,have='',sort='';const memo=new Map;
 const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
 const readCols=()=>{try{cols=tidy(JSON.parse(localStorage.getItem('card-collections')||'[]'))}catch(e){cols=[]}memo.clear()};readCols();
 function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));changed();note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
@@ -372,7 +372,7 @@ function drawOlder(){
 function route(){
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
-  if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';if(!list||s||k||mine||was)$('q').value=''}
+  if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';sort='';if(!list||s||k||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k;$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
   $('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
@@ -382,8 +382,12 @@ function route(){
 let homeY=0;
 function go(h){if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
 
+// Plain numbers first in order, then the lettered ones (GG01, SWSH091)
+const byNum=(a,b)=>/\D/.test(a.n)-/\D/.test(b.n)||a.n.replace(/\d.*/,'').localeCompare(b.n.replace(/\d.*/,''))||(a.n.match(/\d+/)||[0])[0]-(b.n.match(/\d+/)||[0])[0]||a.n.localeCompare(b.n);
+const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there the bottom buttons arrange the list
 function find(keep){
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
+  for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
   for(const i of['dockstock','stockbtn'])$(i).setAttribute('aria-current',mine?'page':(cur||col)&&have==='y'?'true':'false');
   if(col){seg('have',[['','All'],['y','Have'],['n','Missing']],have);$('addto').hidden=!!col.by}
   seg('mode',[['n','Plain'],['r','Reverse holo'],['h','Holo']],add1);seg('ver',[['','Any'],['n','Plain'],['r','Reverse'],['h','Holo']],ver);
@@ -411,6 +415,7 @@ function find(keep){
   if(type&&!kinds.includes(type))type='';
   $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}">${t||'All'}</button>`).join(''):'';
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
+  if(sort==='name')hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||byNum(a,b));else if(sort==='number')hits.sort(byNum);
   $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):cur&&have==='y'&&hits.length?`${hits.reduce((n,c)=>n+owned(c),0).toLocaleString()} total, ${hits.length.toLocaleString()} different in your stock`:hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?(have==='y'?words.length||type?'None of your cards in this set match.':'You don’t have any cards from this set yet.':'Nothing in this set matches.'):'No cards match. Try just the first few letters of the name.';
   $('wide').hidden=!(cur&&words.length&&!hits.length);
   shown=0;$('list').textContent='';more();if(keep){while(shown<had&&shown<hits.length)more();scrollTo(0,y)}
@@ -460,7 +465,11 @@ $('q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;clearTimeout(wait);if(!document.body.classList.contains('home'))find();if(cur&&hits.length===1&&/\d/.test($('q').value)&&add(hits[0])){$('q').value='';find()}else $('q').blur()});
 $('q').addEventListener('focus',()=>document.body.classList.add('typing'));
 $('q').addEventListener('blur',()=>{document.body.classList.remove('typing');$('q').inputMode='search'});
-$('byname').addEventListener('click',()=>ask('search'));$('bynum').addEventListener('click',()=>ask('numeric'));
+// On the home and search pages Name and Number open the search box. In a list they sort it, and a second tap puts it back
+for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(i).addEventListener('click',()=>{
+  if(!inList())return ask(m);
+  sort=sort===k?'':k;find();scrollTo(0,0);
+});
 $('back').addEventListener('click',()=>go(''));$('older').addEventListener('click',drawOlder);
 $('wide').addEventListener('click',()=>{const v=$('q').value;go('search');$('q').value=v;find()});
 $('home').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.set)go('set-'+b.dataset.set);else if(b?.dataset.go)go(b.dataset.go)});

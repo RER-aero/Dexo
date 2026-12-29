@@ -1,6 +1,6 @@
 // Keeps the app and card list on the device so it opens instantly and offline.
 // Change VERSION whenever any file below changes, or phones keep the old copy.
-const VERSION = 'card-finder-11';
+const VERSION = 'card-finder-12';
 const FILES = ['./', 'sets.json', 'cards-new.json', 'cards-old.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
   'scan-worker.js', 'scan-cards.json', 'scan-cards.bin', 'scan-art.bin'];
 
