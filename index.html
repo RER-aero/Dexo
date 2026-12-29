@@ -149,7 +149,7 @@ dialog{overscroll-behavior:contain}
 /* Card art, where the page is allowed to load it */
 .art .pc.pic{padding:0;background:var(--c)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .big{display:block;width:min(62%,250px);margin:0 auto 18px;border-radius:11px}
-#keep{padding-top:40px;max-width:560px}#keep h2{font-size:24px}#keep .act button{border:0}body:not(.home) #keep{display:none}
+#drive{margin-bottom:22px}#drive .main{grid-column:1/-1}#keep{padding-top:40px;max-width:560px}#keep h2{font-size:24px}#keep .act button{border:0}body:not(.home) #keep{display:none}
 #end{height:1px}
 .go{min-height:52px;padding:0 24px;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:700}
 footer{font-size:14px;padding-block:40px 28px;color:#c9d0e6}
@@ -181,7 +181,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 <main class="wrap"><p id="note" role="alert" hidden></p>
 <section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><h2 id="title"></h2><p id="status" role="status"></p><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
-<section id="keep"><h2>Back up my stock</h2><p>Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
+<section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="dockstock" type="button">My stock</button></div>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
@@ -198,6 +198,12 @@ dialog :focus-visible{outline-color:var(--ink)}
 <dialog id="card" aria-labelledby="cname"></dialog>
 <script>
 {
+// Coming back from Google's sign-in, the answer is in the address: take it out before anything else reads it
+let fromGoogle=null;
+if(/[#&]state=drive-/.test(location.hash)){
+  fromGoogle=new URLSearchParams(location.hash.slice(1));let to='';try{to=sessionStorage.getItem('drive-back')||''}catch(e){}
+  history.replaceState(null,'',location.pathname+to);
+}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9/δ★]+/g,' ').trim();
 const num=s=>s.toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
@@ -212,6 +218,7 @@ const FOIL={'1st':'1st edition',shadowless:'shadowless',pokeball:'Poké Ball',ma
 const vname=v=>{const [b,f]=v.split(':');return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
 
 // Stock: one record per set, {cards:{id:{version:count}}}. The id is the card's number, except when an earlier card in the set already has that number. Edits show at once and save shortly after.
+let changed=()=>{}; // Drive backup listens here
 const saved={},wait4={},busy={},timers={};let ref=null,state='loading';
 const local=()=>{try{return JSON.parse(localStorage.getItem('card-stock')||'{}')}catch(e){return {}}};
 const own=(c,v)=>wait4[c.set.id]?.[c.id]?.[v]??busy[c.set.id]?.[c.id]?.[v]??saved[c.set.id]?.[c.id]?.[v]??0;
@@ -229,7 +236,7 @@ async function flush(s){
   try{
     if(ref){const d=ref.doc(s);if(saved[s])await d.update({cards:busy[s]});else await d.set({cards:busy[s]})}
     saved[s]=mix(saved[s],busy[s]);
-    if(!ref){const all=local();all[s]=mix(all[s],saved[s]);localStorage.setItem('card-stock',JSON.stringify(all))}
+    if(!ref){const all=local();all[s]=mix(all[s],saved[s]);localStorage.setItem('card-stock',JSON.stringify(all));changed()}
     delete busy[s];note('');
   }catch(e){
     wait4[s]=mix(busy[s],wait4[s]);delete busy[s];
@@ -277,7 +284,7 @@ let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||bu
 let cols=[],col=null,adding=null,have='';const memo=new Map;
 const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
 const readCols=()=>{try{cols=tidy(JSON.parse(localStorage.getItem('card-collections')||'[]'))}catch(e){cols=[]}memo.clear()};readCols();
-function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
+function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));changed();note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
 const ref2=c=>c.set.id+'/'+c.id;
 const fits=(by,c)=>by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ');
 const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
@@ -345,7 +352,7 @@ function add(c){
   if(!v)return false;
   const was=own(c,v);put(c,v,was+1);
   undo=()=>put(c,v,own(c,v)-1);
-  $('toast').firstChild.textContent=`${c.name}, ${vname(v).toLowerCase()}: ${was+1}`;$('toast').hidden=false;
+  $('toast').firstChild.textContent=`${c.name}, ${vname(v).toLowerCase()}: ${was+1}`;$('toast').lastChild.textContent='Undo';$('toast').hidden=false;
   clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000);
   return true;
 }
@@ -657,17 +664,126 @@ $('save').onclick=async()=>{
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());if(d.app!=='pokemon-card-finder'||!d.stock||typeof d.stock!=='object')throw 0;
+  try{$('kept').textContent=bringIn(JSON.parse(await f.text()))}catch(e){$('kept').textContent='That file isn’t a card finder backup.'}
+};
+function bringIn(d){
+    if(d.app!=='pokemon-card-finder'||!d.stock||typeof d.stock!=='object')throw 0;
     const clean={};let n=0;
     for(const s of sets){for(const k in d.stock[s.id]||{})for(const v in d.stock[s.id][k]){const q=d.stock[s.id][k][v];if(Number.isInteger(q)&&q>=0&&q<=9999&&/^[a-z0-9:-]{1,30}$/.test(v)){((clean[s.id]??={})[k]??={})[v]=q;n+=q}}}
     const got=tidy(d.collections);for(const k of got){const i=cols.findIndex(x=>x.id===k.id);if(i<0)cols.push(k);else cols[i]=k}if(got.length)keepCols();
-    if(!n&&!got.length){$('kept').textContent='That backup is empty, so nothing changed.';return}
+    if(!n&&!got.length)return 'That backup is empty, so nothing changed.';
     // counts in the file win; cards that are only on this phone stay
     for(const s in clean)wait4[s]=mix(wait4[s],clean[s]);for(const s in clean)flush(s);
-    refresh();$('kept').textContent=`Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
-  }catch(e){$('kept').textContent='That file isn’t a card finder backup.'}
-};
+    refresh();return `Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
+}
+// Google Drive backup. The app has no server: Google sends this page a one-hour key that only opens files the app itself made.
+// The key can be renewed without asking, but only by a quick trip to Google's page, so that happens when the app opens or on a tap.
+const CLIENT_ID='';
+if(CLIENT_ID&&!window.claude){
+  const SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/',DAY={hour:'numeric',minute:'2-digit'};
+  let D={},key=null,running=false,again=false,other=null,msg='',timer;
+  try{D=JSON.parse(localStorage.getItem('card-drive')||'{}')||{}}catch(e){}
+  try{key=JSON.parse(sessionStorage.getItem('drive-key')||'null')}catch(e){}
+  const keepD=()=>{try{localStorage.setItem('card-drive',JSON.stringify(D))}catch(e){}};
+  const live=()=>key&&key.until>Date.now()+60000;
+  const all=()=>JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols});
+  const mark=t=>{let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=h*33^c;g=g*31^c}return (h>>>0).toString(36)+(g>>>0).toString(36)+t.length};
+  const waiting=()=>mark(all())!==D.sent;
+  const count=st=>{let n=0;for(const a of Object.values(st||{}))for(const b of Object.values(a||{}))for(const q of Object.values(b||{}))n+=q>0?q:0;return n};
+  const when=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'today':d.toLocaleDateString([], {month:'short',day:'numeric'}))+' at '+d.toLocaleTimeString([],DAY)};
+  function signIn(quiet){
+    const state='drive-'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    try{sessionStorage.setItem('drive-state',state);sessionStorage.setItem('drive-quiet',quiet?'1':'');sessionStorage.setItem('drive-back',location.hash)}catch(e){return}
+    const q={client_id:CLIENT_ID,redirect_uri:location.origin+location.pathname.replace(/index\.html$/,''),response_type:'token',scope:SCOPE,state};
+    if(quiet)q.prompt='none';if(D.who)q.login_hint=D.who;
+    D.tried=Date.now();keepD();location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(q));
+  }
+  async function call(url,o={}){
+    const x=await fetch(API+url,{...o,headers:{Authorization:'Bearer '+key.k,...o.headers}});
+    if(x.status===401){key=null;try{sessionStorage.removeItem('drive-key')}catch(e){}}
+    if(!x.ok)throw Object.assign(Error('Drive '+x.status),{status:x.status});
+    return x;
+  }
+  const FIELDS='id,md5Checksum,modifiedTime,trashed';
+  async function find(){ // the backup file as it is in Drive now, or nothing
+    if(D.file)try{const f=await(await call(`drive/v3/files/${encodeURIComponent(D.file)}?fields=${FIELDS}`)).json();if(!f.trashed)return f}catch(e){if(e.status!==404)throw e}
+    const q=encodeURIComponent("appProperties has { key='app' and value='card-finder' } and trashed=false");
+    return (await(await call(`drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(${FIELDS})`)).json()).files[0];
+  }
+  const read=async f=>{const d=await(await call(`drive/v3/files/${encodeURIComponent(f.id)}?alt=media`)).json();if(d.app!=='pokemon-card-finder')throw Error('not ours');return d};
+  async function send(f){
+    const t=all(),type='application/json';let x;
+    if(f)x=await call(`upload/drive/v3/files/${encodeURIComponent(f.id)}?uploadType=media&fields=${FIELDS}`,{method:'PATCH',headers:{'Content-Type':type},body:t});
+    else{
+      const cut='cards'+Date.now(),meta={name:'Card finder backup.json',mimeType:type,appProperties:{app:'card-finder'}};
+      x=await call(`upload/drive/v3/files?uploadType=multipart&fields=${FIELDS}`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+cut},body:`--${cut}\r\nContent-Type: ${type}; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${cut}\r\nContent-Type: ${type}\r\n\r\n${t}\r\n--${cut}--`});
+    }
+    const n=await x.json();Object.assign(D,{file:n.id,seen:n.md5Checksum,sent:mark(t),at:Date.now()});keepD();
+  }
+  const settled=async()=>{for(const s in wait4)flush(s);for(let i=0;i<40&&(Object.keys(wait4).length||Object.keys(busy).length);i++)await new Promise(r=>setTimeout(r,50))};
+  async function sync(choice){
+    if(!D.on||!live()||state!=='ready'||!sets.length)return show();
+    if(running){again=true;return}
+    running=true;msg='';show();
+    try{
+      await settled();
+      if(!D.who)D.who=(await(await call('drive/v3/about?fields=user(emailAddress)')).json()).user?.emailAddress||'';
+      const f=await find();
+      if(f&&f.md5Checksum!==D.seen&&choice!=='mine'){ // Drive holds something this phone didn't put there
+        const d=await read(f),empty=!count(local())&&!cols.length;
+        if(!empty&&choice!=='drive'){other={n:count(d.stock),at:f.modifiedTime};return}
+        msg=bringIn(d);await settled();
+      }
+      other=null;
+      if(!f||f.md5Checksum!==D.seen||waiting())await send(f);
+    }catch(e){msg=live()?'The last Drive backup didn’t go through. It’ll try again.':'';if(live()){clearTimeout(timer);timer=setTimeout(sync,60000)}}
+    finally{running=false;show();if(again){again=false;sync()}}
+  }
+  function show(){
+    $('drive').hidden=false;
+    const b=(id,t,c='')=>`<button type="button" data-d="${id}"${c?` class="${c}"`:''}>${t}</button>`;
+    $('byhand').textContent=D.on?'You can also save a backup file yourself.':'Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.';
+    let t,a;
+    if(!D.on){t=msg||'Connect Google Drive and your stock and collections back up by themselves. The app can only see the backup file it makes, nothing else in your Drive.';a=b('on','Connect Google Drive','main')}
+    else if(other){t=`Drive already has a different backup from ${when(other.at)}, with ${other.n.toLocaleString()} cards. This phone has ${count(local()).toLocaleString()}. Bringing it in keeps cards that are only on this phone, and where both count the same card, Drive’s number is used.`;a=b('drive','Bring it in')+b('mine','Use this phone’s')}
+    else{
+      const late=waiting(),who=D.who?` (${esc(D.who)})`:'';
+      t=running?'Backing up to Google Drive…':(msg?msg+' ':'')+(D.at?`Last backed up to Google Drive${who} ${when(D.at)}.`:'Google Drive is connected.')+(late?D.ask?' Google wants you to sign in again.':' You have changes that aren’t backed up yet.':'');
+      a=b('now',D.ask?'Sign in again':'Back up now')+b('off','Disconnect');
+    }
+    $('dsay').innerHTML=t;$('dact').innerHTML=a;
+  }
+  $('dact').onclick=e=>{
+    const k=e.target.closest('button')?.dataset.d;
+    if(k==='on')signIn(false);
+    if(k==='now')live()?sync():signIn(!D.ask);
+    if(k==='drive'||k==='mine')live()?sync(k):signIn(!D.ask);
+    if(k==='off'){if(key)fetch('https://oauth2.googleapis.com/revoke',{method:'POST',mode:'no-cors',body:new URLSearchParams({token:key.k})}).catch(()=>{});key=null;D={};other=null;msg='Disconnected. The backup file is still in your Drive.';keepD();try{sessionStorage.removeItem('drive-key')}catch(e){}show()}
+  };
+  changed=()=>{if(!D.on)return;clearTimeout(timer);timer=setTimeout(()=>live()?sync():show(),3000)};
+  $('scan').addEventListener('close',()=>{ // a scanning session is what you'd least like to lose, so offer the trip to Google right after it
+    if(D.on&&!live()&&navigator.onLine)settled().then(()=>{if(!waiting())return;$('toast').firstChild.textContent='Not in Google Drive yet';$('toast').lastChild.textContent='Back up';undo=()=>signIn(!D.ask);$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)});
+  });
+  addEventListener('online',()=>sync());
+  let ok='',quiet='';try{ok=sessionStorage.getItem('drive-state');quiet=sessionStorage.getItem('drive-quiet');for(const k of['state','quiet','back'])sessionStorage.removeItem('drive-'+k)}catch(e){}
+  if(fromGoogle&&ok&&fromGoogle.get('state')===ok){
+    if(fromGoogle.get('access_token')&&(fromGoogle.get('scope')||'').split(' ').includes(SCOPE)){
+      key={k:fromGoogle.get('access_token'),until:Date.now()+(+fromGoogle.get('expires_in')||3600)*1000};D.on=true;D.ask=false;keepD();
+      try{sessionStorage.setItem('drive-key',JSON.stringify(key))}catch(e){}
+    }else if(quiet){D.ask=true;keepD()}
+    else msg='Google Drive wasn’t connected. If you change your mind, try again and tick the box for Drive.';
+  }
+  fromGoogle=null;
+  (async()=>{
+    for(let i=0;i<200&&(state!=='ready'||!sets.length);i++)await new Promise(r=>setTimeout(r,100));
+    show();if(!D.on)return;
+    if(live())return sync();
+    // renew only when there is something to back up, never in a loop, and only when Google can be reached
+    if(D.ask||!waiting()||Date.now()-(D.tried||0)<600000)return;
+    try{await fetch('https://www.googleapis.com/generate_204',{mode:'no-cors',signal:AbortSignal.timeout(4000)})}catch(e){return}
+    if(!document.querySelector('dialog[open]')&&document.activeElement!==$('q'))signIn(true);
+  })();
+}
 if(!window.claude){
   navigator.storage?.persist?.().catch(()=>{});
   addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});

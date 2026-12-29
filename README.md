@@ -16,10 +16,21 @@ Then open http://localhost:8000.
 - `sets.json`, `cards-new.json`, `cards-old.json`: the card list (14 newest sets, then the rest)
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card, used for scanning
+- `privacy.html`: what the app does with your data
 - `sw.js`: makes it open offline. Change `VERSION` in it every time you change the app, or phones keep the old copy
 - `tools/refresh.sh`: run it when a new set comes out. It adds the set to the card list and the scanner, and updates `VERSION` for you. It needs Node, and Python with Pillow. Then commit and push the changes
 
 Your stock and photos stay in your browser. Photos are matched on the phone and never uploaded. Use "Save a backup" on the home screen to keep a copy.
+
+## Google Drive backup
+
+Optional, and off until `CLIENT_ID` in `index.html` is filled in. To make one, in the [Google Cloud console](https://console.cloud.google.com):
+
+1. Create a project and turn on the Google Drive API.
+2. Set up the consent screen as External with only the `drive.file` scope, then publish it. Left in testing, only listed test users can connect.
+3. Create an OAuth client of type Web application, with the app's exact address as an authorised redirect URI, including the final slash: `https://rer-aero.github.io/pokemon-card-stock/`
+
+The client ID isn't a secret. The app doesn't need the client secret, so never put that here.
 
 ## Licence
 
