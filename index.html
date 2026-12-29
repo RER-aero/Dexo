@@ -211,16 +211,16 @@ const BASE={n:'Plain',h:'Holo',r:'Reverse holo',x:'Other version'};
 const FOIL={'1st':'1st edition',shadowless:'shadowless',pokeball:'Poké Ball',masterball:'Master Ball',greatball:'Great Ball',loveball:'Love Ball',friendball:'Friend Ball',quickball:'Quick Ball',duskball:'Dusk Ball','team-rocket':'Team Rocket',energy:'energy',cosmos:'cosmos','cracked-ice':'cracked ice',firework:'firework','player-reward':'player reward','professor-program':'professor program'};
 const vname=v=>{const [b,f]=v.split(':');return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
 
-// Stock: one record per set, {cards:{number:{version:count}}}. Edits show at once and save shortly after.
+// Stock: one record per set, {cards:{id:{version:count}}}. The id is the card's number, except when an earlier card in the set already has that number. Edits show at once and save shortly after.
 const saved={},wait4={},busy={},timers={};let ref=null,state='loading';
 const local=()=>{try{return JSON.parse(localStorage.getItem('card-stock')||'{}')}catch(e){return {}}};
-const own=(c,v)=>wait4[c.set.id]?.[c.n]?.[v]??busy[c.set.id]?.[c.n]?.[v]??saved[c.set.id]?.[c.n]?.[v]??0;
-const versionsOf=c=>{const k=new Set(c.v);for(const o of[saved,busy,wait4])for(const v in o[c.set.id]?.[c.n]||{})if(own(c,v)>0)k.add(v);return [...k]};
+const own=(c,v)=>wait4[c.set.id]?.[c.id]?.[v]??busy[c.set.id]?.[c.id]?.[v]??saved[c.set.id]?.[c.id]?.[v]??0;
+const versionsOf=c=>{const k=new Set(c.v);for(const o of[saved,busy,wait4])for(const v in o[c.set.id]?.[c.id]||{})if(own(c,v)>0)k.add(v);return [...k]};
 const owned=(c,b)=>{let n=0;for(const v of versionsOf(c))if(!b||v[0]===b)n+=own(c,v);return n};
 const mix=(a,b)=>{const o={...a};for(const n in b)o[n]={...o[n],...b[n]};return o};
 function put(c,v,n){
   if(state!=='ready')return;
-  const s=c.set.id;wait4[s]=mix(wait4[s],{[c.n]:{[v]:Math.max(0,Math.min(9999,n))}});
+  const s=c.set.id;wait4[s]=mix(wait4[s],{[c.id]:{[v]:Math.max(0,Math.min(9999,n))}});
   clearTimeout(timers[s]);timers[s]=setTimeout(()=>flush(s),350);refresh();
 }
 async function flush(s){
@@ -271,14 +271,14 @@ function paintStock(){
   if($('card').open)document.querySelectorAll('.vers li[data-v]').forEach(li=>{const n=own(hits[at],li.dataset.v);li.querySelector('output').textContent=n;const [a,b]=li.querySelectorAll('button');a.disabled=state!=='ready'||!n;b.disabled=state!=='ready'});
   else if(mine&&cards&&owners()!==lastOwners)find(true);
 }
-let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||busy[c.set.id]||wait4[c.set.id]?k+(owned(c,ver)?c.set.id+c.n+' ':''):k,'');
+let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||busy[c.set.id]||wait4[c.set.id]?k+(owned(c,ver)?c.set.id+c.id+' ':''):k,'');
 // Your own collections. "by" follows a Pokémon or illustrator, so new sets join by themselves;
 // "add" and "drop" are cards put in or taken out by hand, as "set/number".
 let cols=[],col=null,adding=null,have='';const memo=new Map;
 const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
 const readCols=()=>{try{cols=tidy(JSON.parse(localStorage.getItem('card-collections')||'[]'))}catch(e){cols=[]}memo.clear()};readCols();
 function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
-const ref2=c=>c.set.id+'/'+c.n;
+const ref2=c=>c.set.id+'/'+c.id;
 const fits=(by,c)=>by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ');
 const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
 function members(k){let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
@@ -412,7 +412,7 @@ function more(){
   shown+=next.length;refresh();
 }
 // Pictures come from TCGdex, with Scrydex as the backup when one is missing or fails to load
-const spare=(c,z)=>`https://images.scrydex.com/pokemon/${encodeURIComponent(c.set.id+'-'+c.n)}/${z}`,big=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/high.webp`:spare(c,'large'),art=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/low.webp`:spare(c,'small');
+const spare=(c,z)=>`https://images.scrydex.com/pokemon/${encodeURIComponent(c.set.id+'-'+c.pid)}/${z}`,big=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/high.webp`:spare(c,'large'),art=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/low.webp`:spare(c,'small');
 const pic=(c,z)=>`src="${esc(z==='large'?big(c):art(c))}"${c.img?` data-spare="${esc(spare(c,z))}"`:''}`;
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')return;if(m.dataset.spare){m.src=m.dataset.spare;delete m.dataset.spare;return}m.parentNode?.classList.remove('pic');m.remove()},true);
 function open(i){
@@ -433,13 +433,13 @@ async function get(f,size){
   return JSON.parse(await new Blob(parts).text());
 }
 async function start(kept){
-  const first=get('cards-new.json',269379),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
+  const first=get('cards-new.json',269386),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
     drawHome();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(',')}));
-    const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);byId.get(c.set.id).push(c)}cards=(cards||[]).concat(a);refresh()};
+    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1]}));
+    const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c)}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
@@ -483,7 +483,7 @@ const io=new IntersectionObserver(e=>e[0].isIntersecting&&more(),{rootMargin:'90
 $('list').addEventListener('focusin',()=>shown<hits.length&&$('list').lastElementChild.contains(document.activeElement)&&more());
 // Scanner: every tap grabs a frame at once; matching runs in the background, in order
 let stream=null,brain=null,shots=[],shotId=0,scannable=null,fixing=null;
-const card=(s,n)=>byId.get(s)?.find(c=>c.n===n);
+const card=(s,n)=>byId.get(s)?.find(c=>c.id===n);
 const say=t=>$('say').textContent=t;
 function think(){
   if(brain)return brain;
