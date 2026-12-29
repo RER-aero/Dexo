@@ -151,7 +151,7 @@ dialog{overscroll-behavior:contain}
 .art .pc.pic{padding:0;background:var(--c)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .big{display:block;width:min(62%,250px);margin:0 auto 18px;border-radius:11px}
 .frame{display:block;position:relative}.frame.wide{width:min(62%,250px);margin:0 auto 18px}.frame .big{width:100%;margin:0}
-.pump{position:absolute;right:6%;top:33%;width:21%;height:auto;pointer-events:none}.pc:not(.pic) .pump{top:auto;bottom:34%}
+.pump{position:absolute;right:5%;top:30.5%;width:23%;aspect-ratio:200/220;background:url(pumpkin.png) center/contain no-repeat;pointer-events:none}.pc:not(.pic) .pump{top:auto;bottom:34%}
 #drive{margin-bottom:22px}#drive .main{grid-column:1/-1}#keep{padding-top:40px;max-width:560px}#keep h2{font-size:24px}#keep .act button{border:0}body:not(.home) #keep{display:none}
 #end{height:1px}
 .go{min-height:52px;padding:0 24px;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:700}
@@ -433,7 +433,7 @@ function more(){
 // Pictures come from TCGdex, with Scrydex as the backup when one is missing or fails to load
 const spare=(c,z)=>`https://images.scrydex.com/pokemon/${encodeURIComponent(c.set.id+'-'+c.pid)}/${z}`,big=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/high.webp`:spare(c,'large'),art=c=>c.img?`https://assets.tcgdex.net/en/${c.img}/low.webp`:spare(c,'small');
 // Trick or Trade cards borrow the regular card's picture, so the app draws a pumpkin where the real stamp is
-const pumpkin=c=>/^tot/.test(c.set.id)?'<svg class="pump" viewBox="0 0 40 38" aria-hidden="true"><path d="M20 9c3-3 8-3 10-1 5 1 8 6 8 13 0 9-6 15-12 15-2 0-4-1-6-1s-4 1-6 1C8 36 2 30 2 21 2 14 5 9 10 8c2-2 7-2 10 1z" fill="#ff8a1f" stroke="#fff" stroke-width="3" paint-order="stroke"/><path d="M14 10c-4 6-4 18 0 24M26 10c4 6 4 18 0 24" fill="none" stroke="#d9620a" stroke-width="1.6"/><path d="M18 9c0-4 1-6 5-8l2 3c-2 1-2 3-2 5z" fill="#3f8f3a" stroke="#fff" stroke-width="1.2"/><path d="M9 20l5-6 4 6zM22 20l4-6 5 6zM8 24l4 2 3-2 3 2h4l3-2 3 2 4-2c-1 5-6 8-12 8S9 29 8 24z" fill="#2a1430"/></svg>':'';
+const pumpkin=c=>/^tot/.test(c.set.id)?'<em class="pump"></em>':'';
 const pic=(c,z)=>`src="${esc(z==='large'?big(c):art(c))}"${c.img?` data-spare="${esc(spare(c,z))}"`:''}`;
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')return;if(m.dataset.spare){m.src=m.dataset.spare;delete m.dataset.spare;return}m.parentNode?.classList.remove('pic');m.remove()},true);
 function open(i){
