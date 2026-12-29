@@ -406,7 +406,7 @@ function route(){
   $('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
-  if(list){find();scrollTo(0,0)}else{scrollTo(0,homeY);refresh()}
+  if(list){find();scrollTo(0,0)}else{for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
 }
 let homeY=0;
 function go(h){if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
