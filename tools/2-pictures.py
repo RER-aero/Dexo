@@ -1,9 +1,10 @@
-# Fetches a small picture of each card from 2017 on that the scanner doesn't know yet, to work out its fingerprint
-import json, io, time, urllib.request, concurrent.futures as F
+# Fetches a small picture of each card that the scanner doesn't know yet, to work out its fingerprint
+import json, io, re, time, urllib.request, concurrent.futures as F
 from PIL import Image
 S = json.load(open('sets.json'))
 C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
-C = [c for c in C if S[c[0]][4] >= '2017/01/01' and S[c[0]][2] != 'Other']
+# McDonald's and Futsal cards reuse other sets' pictures, so knowing them would only make the scanner unsure about the usual ones
+C = [c for c in C if not re.match("McDonald|Pokémon Futsal", S[c[0]][1])]
 
 def own(c): return c[12] if len(c) > 12 else c[1]   # the picture site's id, when it isn't the number
 def fetch(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
@@ -11,16 +12,20 @@ scrydex = 'https://images.scrydex.com/pokemon/{}/small'
 CARD_BACK = fetch(scrydex.format('none-0'))   # Scrydex sends this instead of an error when it has no picture
 
 def get(c):
-    u = f"https://assets.tcgdex.net/en/{c[10]}/high.webp" if c[10] else scrydex.format(f'{S[c[0]][0]}-{own(c)}')
-    for n in range(3):
-        try:
-            d = fetch(u)
-            if d == CARD_BACK: err = 'no picture yet'; break
-            im = Image.open(io.BytesIO(d)).convert('RGB').resize((250, 349), Image.LANCZOS)
-            # stretch the edge pixels outwards, like the margin round the card in a photo
-            big = im.resize((310, 433)); big.paste(im, (30, 42))
-            return big.tobytes()
-        except Exception as e: err = e; time.sleep(1 + n)
+    spare = scrydex.format(urllib.request.quote(f'{S[c[0]][0]}-{own(c)}'))
+    for u in ([f"https://assets.tcgdex.net/en/{c[10]}/high.webp"] if c[10] else []) + [spare]:
+        for n in range(3):
+            try:
+                d = fetch(u)
+                if d == CARD_BACK: err = 'no picture yet'; break
+                im = Image.open(io.BytesIO(d)).convert('RGB').resize((250, 349), Image.LANCZOS)
+                # stretch the edge pixels outwards, like the margin round the card in a photo
+                big = im.resize((310, 433)); big.paste(im, (30, 42))
+                return big.tobytes()
+            except Exception as e:
+                err = e
+                if getattr(e, 'code', 0) == 404: break
+                time.sleep(1 + n)
     print('skipped', u, err)
 
 # where each known card's fingerprint is now

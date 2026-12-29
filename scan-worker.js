@@ -62,19 +62,27 @@ function soften(p) { // light 3x3 blur
 }
 const START = [];
 for (const s of [.89, .95, 1.01]) for (const a of [-.04, 0, .04]) for (const x of [-.05, 0, .05]) for (const y of [-.05, 0, .05]) START.push([s, a, x, y]);
+const KEEP = 2000;
 const NUDGE = [[.03, 0, 0, 0], [0, .02, 0, 0], [0, 0, .025, 0], [0, 0, 0, .025]];
 
 function find(p, from, to, S = FULL) { // p already softened; best six as [card, score, pose]
   const n = to - from, f = new Float32Array(S.fine), q = new Float32Array(S.rough), best = new Float32Array(n).fill(-1), pose = new Uint8Array(n), peak = [], R = S.rough, rough = S.allRough, fine = S.allFine;
-  START.forEach((c, t) => {
+  // every card is tried upright; only the most promising ones are tried tilted too
+  let some = null;
+  const attempt = t => {
+    const c = START[t];
     look(p, c, S); fingerprint(f, S); shrink(f, 0, q, 0, S);
     let top = -1;
-    for (let i = 0, k = from * R; i < n; i++, k += R) {
+    for (let g = 0, m = some ? some.length : n; g < m; g++) {
+      const i = some ? some[g] : g, k = (from + i) * R;
       let d = 0; for (let j = 0; j < R; j += 4) d += q[j] * rough[k + j] + q[j + 1] * rough[k + j + 1] + q[j + 2] * rough[k + j + 2] + q[j + 3] * rough[k + j + 3];
       if (d > best[i]) { best[i] = d; pose[i] = t; } if (d > top) top = d;
     }
-    peak.push(top);
-  });
+    peak[t] = top;
+  };
+  START.forEach((c, t) => { if (!c[1]) attempt(t); });
+  if (n > KEEP) { const cut = best.slice().sort()[n - KEEP]; some = []; for (let i = 0; i < n; i++) if (best[i] >= cut) some.push(i); }
+  START.forEach((c, t) => { if (c[1]) attempt(t); });
   const lead = [...best.keys()].sort((a, b) => best[b] - best[a]).slice(0, 40), val = new Float32Array(lead.length).fill(-1), how = [];
   const ps = new Set([...peak.keys()].sort((a, b) => peak[b] - peak[a]).slice(0, 4)); lead.slice(0, 6).forEach(i => ps.add(pose[i]));
   let poses = [...ps].map(t => START[t]);

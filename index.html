@@ -499,7 +499,7 @@ function think(){
 }
 function fillSets(){
   const keep=$('scanset').value||(cur&&!mine?cur.id:'');
-  $('scanset').innerHTML='<option value="">Any set from 2017 on</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
+  $('scanset').innerHTML='<option value="">Any set</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
   $('scanset').value=keep;if($('scanset').value!==keep)$('scanset').value='';
 }
 // Under the phone's light the foil part of a reverse holo goes dark while its picture doesn't. 'r' reverse, 'n' not, '' can't tell
