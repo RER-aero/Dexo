@@ -41,6 +41,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 @media(min-width:1020px){.box{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #older{display:block;width:100%;min-height:56px;margin-top:6px;border-radius:28px;background:var(--deep);font-weight:700}
 
+#starred[hidden]{display:none}#starred{padding-bottom:36px}.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#star{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}#star[hidden]{display:none}#star[aria-pressed=true]{color:var(--sun)}#star[aria-pressed=true] svg{fill:currentColor}
 #title{font-size:clamp(28px,7vw,42px);line-height:1;padding-top:12px}
 #status{margin:8px 0 0}
 #types{display:flex;gap:8px;overflow-x:auto;padding:16px;margin-inline:-16px;scrollbar-width:none}
@@ -185,8 +186,8 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><div class="line" id="setline"><h2>Sets</h2><button type="button" id="findset">Find a set</button></div><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
-<section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><h2 id="title"></h2><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
+<section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>Starred sets</h2></div><ul class="box" id="pinned"></ul></section><div class="line" id="setline"><h2>Sets</h2><button type="button" id="findset">Find a set</button></div><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
+<section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="dockstock" type="button">My stock</button></div>
@@ -381,6 +382,16 @@ const original=c=>c.of&&card(...c.of.split('/')),reprints=c=>twins.get(c.set.id+
 const printed=c=>/^tot/.test(c.set.id)&&original(c)?printed(original(c)):/^\d+$/.test(c.n)&&c.set.total&&!/promo/i.test(c.set.name)?[c.n,'/'+c.set.total]:[c.n,''];
 
 const divider=(s,i)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(s.name)}</b><small><span class="n">${esc(s.count)} cards</span><br>${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
+// Starred sets sit at the top of the home screen, in the order they were starred
+let pins=[];
+const tidyPins=l=>[...new Set(Array.isArray(l)?l:[])].filter(x=>typeof x==='string'&&/^[a-z0-9]{1,20}$/.test(x)).slice(0,300);
+const readPins=()=>{try{pins=tidyPins(JSON.parse(localStorage.getItem('card-pins')||'[]'))}catch(e){pins=[]}};readPins();
+function drawPins(){
+  const l=pins.map(id=>sets.find(s=>s.id===id)).filter(Boolean);$('starred').hidden=!l.length;$('pinned').innerHTML=l.map(divider).join('');
+  $('star').hidden=!cur;const on=!!cur&&pins.includes(cur.id);$('star').setAttribute('aria-pressed',on);refresh();
+}
+function keepPins(){try{localStorage.setItem('card-pins',JSON.stringify(pins));changed();note('')}catch(e){note('That star couldn’t be saved on this device.')}drawPins()}
+const backup=()=>JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols,...(pins.length?{pins}:{})});
 function drawHome(){$('recent').innerHTML=sets.slice(0,RECENT).map(divider).join('');$('older').hidden=false}
 function drawOlder(){
   const g=new Map;for(const s of sets.slice(RECENT))g.set(s.series,[...(g.get(s.series)||[]),s]);
@@ -391,7 +402,7 @@ function route(){
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
   if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';sort='';if(!list||s||k||mine||was)$('q').value=''}
-  cur=s;col=k;$('colbar').hidden=!k&&!s;$('colbar').className=k?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
+  cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
   $('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
@@ -476,7 +487,7 @@ async function start(kept){
   const first=get('cards-new.json',238240),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]==='Base'?'Base Set':x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
-    drawHome();drawCols();route();
+    drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
     const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1],of:x[13],stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
     const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
@@ -498,6 +509,7 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
 });
 $('back').addEventListener('click',()=>go(''));$('older').addEventListener('click',drawOlder);
 $('wide').addEventListener('click',()=>{const v=$('q').value;go('search');$('q').value=v;find()});
+$('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id)?pins.filter(x=>x!==cur.id):[...pins,cur.id];keepPins()});
 $('findset').addEventListener('click',()=>{ask('search');$('q').placeholder='Set name or code'});
 $('sethits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('set-'+b.dataset.set)});
 $('home').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.set)go('set-'+b.dataset.set);else if(b?.dataset.go)go(b.dataset.go)});
@@ -705,7 +717,7 @@ openStock();
 $('save').onclick=async()=>{
   for(const s in wait4)flush(s);
   const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-  const f=new File([JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols})],`card-stock-${day}.json`,{type:'application/json'});
+  const f=new File([backup()],`card-stock-${day}.json`,{type:'application/json'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('kept').textContent='Backup saved.'}catch(e){if(e.name!=='AbortError')$('kept').textContent='The backup didn’t save. Try again.'}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('kept').textContent='Backup saved to your downloads.';
 };
@@ -719,7 +731,8 @@ function bringIn(d){
     const clean={};let n=0;
     for(const s of sets){for(const k in d.stock[s.id]||{})for(const v in d.stock[s.id][k]){const q=d.stock[s.id][k][v];if(Number.isInteger(q)&&q>=0&&q<=9999&&/^[a-z0-9:-]{1,30}$/.test(v)){((clean[s.id]??={})[k]??={})[v]=q;n+=q}}}
     const got=tidy(d.collections);for(const k of got){const i=cols.findIndex(x=>x.id===k.id);if(i<0)cols.push(k);else cols[i]=k}if(got.length)keepCols();
-    if(!n&&!got.length)return 'That backup is empty, so nothing changed.';
+    const stars=tidyPins(d.pins).filter(x=>!pins.includes(x)&&sets.some(s=>s.id===x));if(stars.length){pins.push(...stars);keepPins()}
+    if(!n&&!got.length&&!stars.length)return 'That backup is empty, so nothing changed.';
     // counts in the file win; cards that are only on this phone stay
     for(const s in clean)wait4[s]=mix(wait4[s],clean[s]);for(const s in clean)flush(s);
     refresh();return `Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
@@ -734,7 +747,7 @@ if(CLIENT_ID&&!window.claude){
   try{key=JSON.parse(sessionStorage.getItem('drive-key')||'null')}catch(e){}
   const keepD=()=>{try{localStorage.setItem('card-drive',JSON.stringify(D))}catch(e){}};
   const live=()=>key&&key.until>Date.now()+60000;
-  const all=()=>JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols});
+  const all=backup;
   const mark=t=>{let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=h*33^c;g=g*31^c}return (h>>>0).toString(36)+(g>>>0).toString(36)+t.length};
   const waiting=()=>mark(all())!==D.sent;
   const count=st=>{let n=0;for(const a of Object.values(st||{}))for(const b of Object.values(a||{}))for(const q of Object.values(b||{}))n+=q>0?q:0;return n};
@@ -834,7 +847,7 @@ if(CLIENT_ID&&!window.claude){
 }
 if(!window.claude){
   navigator.storage?.persist?.().catch(()=>{});
-  addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
+  addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-pins'){readPins();drawPins()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{
     if(r.waiting&&navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});r.waiting.postMessage('update')}
   }).catch(()=>{});

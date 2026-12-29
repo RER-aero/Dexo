@@ -1,6 +1,6 @@
 # Pokémon card finder
 
-A phone-first app for tracking a Pokémon card collection. Browse any English set, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, find a set by name, sort any set by name or number, and search your stock by name, set, number, type or version.
+A phone-first app for tracking a Pokémon card collection. Browse any English set, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, find a set by name, sort any set by name or number, and search your stock by name, set, number, type or version.
 
 It is plain HTML, CSS and JavaScript with no build step. All the app code is in `index.html`.
 
