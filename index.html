@@ -216,14 +216,15 @@ let sets=[],cards=null,hits=[],shown=0,cur=null,type='',at=0,failed=false;
 const paint=([a,b])=>`--c:${a};--t:${b}`,tint=c=>paint(COL[c.types[0]]||COL[c.kind]||COL.Colorless);
 const BASE={n:'Plain',h:'Holo',r:'Reverse holo',x:'Other version'};
 const FOIL={'1st':'1st edition',shadowless:'shadowless',pokeball:'Poké Ball',masterball:'Master Ball',greatball:'Great Ball',loveball:'Love Ball',friendball:'Friend Ball',quickball:'Quick Ball',duskball:'Dusk Ball','team-rocket':'Team Rocket',energy:'energy',cosmos:'cosmos','cracked-ice':'cracked ice',firework:'firework','player-reward':'player reward','professor-program':'professor program'};
-const vname=v=>{const [b,f]=v.split(':');return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
+// x:charizard and the like: the same card from a Battle Academy box, stamped with its deck's Pokémon
+const vname=v=>{const [b,f]=v.split(':');if(b==='x'&&f)return f[0].toUpperCase()+f.slice(1)+' stamp';return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
 
 // Stock: one record per set, {cards:{id:{version:count}}}. The id is the card's number, except when an earlier card in the set already has that number. Edits show at once and save shortly after.
 let changed=()=>{}; // Drive backup listens here
 const saved={},wait4={},busy={},timers={};let ref=null,state='loading';
 const local=()=>{try{return JSON.parse(localStorage.getItem('card-stock')||'{}')}catch(e){return {}}};
 const own=(c,v)=>wait4[c.set.id]?.[c.id]?.[v]??busy[c.set.id]?.[c.id]?.[v]??saved[c.set.id]?.[c.id]?.[v]??0;
-const versionsOf=c=>{const k=new Set(c.v);for(const o of[saved,busy,wait4])for(const v in o[c.set.id]?.[c.id]||{})if(own(c,v)>0)k.add(v);return [...k]};
+const versionsOf=c=>{const k=new Set([...c.v,...c.stamps]);for(const o of[saved,busy,wait4])for(const v in o[c.set.id]?.[c.id]||{})if(own(c,v)>0)k.add(v);return [...k]};
 const owned=(c,b)=>{let n=0;for(const v of versionsOf(c))if(!b||v[0]===b)n+=own(c,v);return n};
 const mix=(a,b)=>{const o={...a};for(const n in b)o[n]={...o[n],...b[n]};return o};
 function put(c,v,n){
@@ -454,7 +455,7 @@ async function start(kept){
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
     drawHome();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1],of:x[13]}));
+    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1],of:x[13],stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
     const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;

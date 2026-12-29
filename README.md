@@ -38,6 +38,6 @@ You're welcome to read this code, run it and learn from it for noncommercial pur
 
 ## Credits
 
-New sets and pictures come from [TCGdex](https://tcgdex.dev). The Trick or Trade lists and McDonald's 2026 list were checked against [Bulbapedia](https://bulbapedia.bulbagarden.net); Trick or Trade cards show the original card's picture, without the pumpkin stamp. Sets up to Delta Reign (November 2026) were first listed from [Pokémon TCG Data](https://github.com/PokemonTCG/pokemon-tcg-data), which is no longer used. Pictures have [Scrydex](https://scrydex.com) as the backup. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+New sets and pictures come from [TCGdex](https://tcgdex.dev). The Trick or Trade lists and McDonald's 2026 list were checked against [Bulbapedia](https://bulbapedia.bulbagarden.net); Trick or Trade cards show the original card's picture, without the pumpkin stamp. So were the Battle Academy deck stamps, which are versions of the original cards. Sets up to Delta Reign (November 2026) were first listed from [Pokémon TCG Data](https://github.com/PokemonTCG/pokemon-tcg-data), which is no longer used. Pictures have [Scrydex](https://scrydex.com) as the backup. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Unofficial fan project, not affiliated with Nintendo or The Pokémon Company.

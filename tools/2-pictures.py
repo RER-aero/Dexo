@@ -3,9 +3,9 @@ import json, io, time, urllib.request, concurrent.futures as F
 from PIL import Image
 S = json.load(open('sets.json'))
 C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
-# McDonald's and Trick or Trade cards that reuse another card's picture (its place is in the last column) would only make
+# McDonald's and Trick or Trade cards that reuse another card's picture (its place is in column 14) would only make
 # the scanner unsure, so it knows the original and the app offers the reprint
-C = [c for c in C if len(c) < 14]
+C = [c for c in C if len(c) < 14 or not c[13]]
 
 def own(c): return c[12] if len(c) > 12 else c[1]   # the picture site's id, when it isn't the number
 def fetch(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
