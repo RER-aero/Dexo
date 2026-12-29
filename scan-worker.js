@@ -96,6 +96,28 @@ function foil(p, card, pose) {
   const now = bright(p, pose), ref = lights.subarray(card * EXTRA, card * EXTRA + EXTRA);
   return [1, 2, 3].map(i => +((now[i] / (now[0] + 1)) / ((ref[i] + 1) / (ref[0] + 1))).toFixed(2));
 }
+// Foil glitters, so the parts of a card that are foil stop looking like the printed card while the rest still does.
+// Gives how well the text half and the picture each match (1 is perfect), and how dark the foil spots are.
+const block = (from, w, y0, y1) => { const r = []; for (let j = y0; j < y1; j++) for (let i = 0; i < w; i++) r.push(from + j * w + i); return r; };
+const TEXT = [block(0, 16, 11, 24), [...block(FULL.l, 8, 6, 12), ...block(FULL.l + FULL.c, 8, 6, 12)]];
+const PICTURE = [block(0, 16, 0, 8), block(ART.l, 8, 0, 8)];
+function alike(p, card, pose, S, parts) {
+  const f = new Float32Array(S.fine), o = card * S.fine; look(p, pose, S); fingerprint(f, S);
+  return parts.reduce((t, cells) => { let a = 0, b = 0, c = 0; for (const i of cells) { const x = f[i], y = S.allFine[o + i]; a += x * y; b += x * x; c += y * y; } return t + a / Math.sqrt(b * c + 1e-9) / parts.length; }, 0);
+}
+function surface(p, card) {
+  const a = find(p, card, card + 1)[0], b = find(p, card, card + 1, ART)[0], pose = a[1] >= b[1] ? a[2] : b[2];
+  return {text: alike(p, card, pose, FULL, TEXT), picture: alike(p, card, pose, ART, PICTURE), foil: foil(p, card, pose)};
+}
+// Several frames of one card -> 'n' plain, 'r' reverse holo, 'h' holo, '' can't tell. Plain needs every frame to agree
+function finish(frames) {
+  const mean = k => frames.reduce((t, f) => t + f[k], 0) / frames.length, t = mean('text'), a = mean('picture');
+  const dark = frames.some(f => { const [x, y] = [...f.foil].sort((x, y) => x - y); return x < .62 && y < .72; });
+  if (a >= .8 && (dark || t < .64 && a - t > .2)) return 'r';
+  if (!dark && t >= .8 && a >= .88 && frames.every(f => f.text >= .76 && f.picture >= .85)) return 'n';
+  return t >= .72 && a < .8 && t - a > .08 ? 'h' : '';
+}
+const clear = h => h[0][1] >= .6 && (!h[1] || h[0][1] - h[1][1] >= .015);
 // The whole card decides when it matches well; otherwise the picture alone does
 function match(p, from, to) {
   const a = find(p, from, to);
@@ -144,11 +166,13 @@ if (typeof self !== 'undefined' && self.postMessage) {
       if (m.type === 'load') return postMessage({type: 'ready', sets: ids.map(s => s[0])});
       const s = ids.find(x => x[0] === m.set), from = s ? s[1] : 0, to = s ? s[1] + s[2].length : count;
       const views = m.views.map(d => soften(rgb(new Uint8ClampedArray(d))));
-      const best = (a, b) => views.map(v => match(v, a, b)).sort((x, y) => y.hits[0][1] - x.hits[0][1])[0];
+      const top = l => l.sort((x, y) => y.hits[0][1] - x.hits[0][1])[0];
+      // frames of one shot: later ones are only searched when the first leaves doubt. Otherwise the views are different crops
+      const best = (a, b) => { if (!m.frames) return top(views.map(v => match(v, a, b))); const l = []; for (const v of views) { l.push(match(v, a, b)); if (clear(l.at(-1).hits)) break; } return top(l); };
       const names = l => l.map(([i, v]) => { const g = ids.findLast(x => x[1] <= i); return [g[0], g[2][i - g[1]], v]; });
       // with a set chosen, also look everywhere, to notice a card that slipped in from another set
       const r = best(from, to), any = s && names(best(0, count).hits);
-      postMessage({type: 'found', id: m.id, hits: names(r.hits), foil: r.foil, any});
+      postMessage({type: 'found', id: m.id, hits: names(r.hits), foil: r.foil, look: m.frames && clear(r.hits) ? finish(views.map(v => surface(v, r.hits[0][0]))) : '', any});
     } catch (err) { ready = undefined; postMessage({type: 'error', id: m.id}); }
   };
-} else if (typeof module !== 'undefined') module.exports = {CW, CH, find, match, soften, unpack, pack, ART, all: () => count};
+} else if (typeof module !== 'undefined') module.exports = {surface, finish, clear, CW, CH, find, match, soften, unpack, pack, ART, all: () => count};

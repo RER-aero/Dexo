@@ -15,7 +15,7 @@ Then open http://localhost:8000.
 - `index.html`: the whole app
 - `sets.json`, `cards-new.json`, `cards-old.json`: the card list (14 newest sets, then the rest)
 - `scan-worker.js`: recognises a card photo, entirely on the phone
-- `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card from 2023 on, used for scanning
+- `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card from 2017 on, used for scanning
 - `sw.js`: makes it open offline. Change `VERSION` in it every time you change the app, or phones keep the old copy
 - `tools/refresh.sh`: run it when a new set comes out. It adds the set to the card list and the scanner, and updates `VERSION` for you. It needs Node, and Python with Pillow. Then commit and push the changes
 

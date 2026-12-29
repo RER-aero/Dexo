@@ -499,17 +499,18 @@ function think(){
 }
 function fillSets(){
   const keep=$('scanset').value||(cur&&!mine?cur.id:'');
-  $('scanset').innerHTML='<option value="">Any set from 2023 on</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
+  $('scanset').innerHTML='<option value="">Any set from 2017 on</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
   $('scanset').value=keep;if($('scanset').value!==keep)$('scanset').value='';
 }
 // Under the phone's light the foil part of a reverse holo goes dark while its picture doesn't. 'r' reverse, 'n' not, '' can't tell
 const shine=f=>{if(!f)return '';const [a,b,c]=[...f].sort((x,y)=>x-y);return a<.62&&b<.72?'r':a>=.88&&c<=1.3?'n':''};
-function version(c,look,lit){
+function version(c,dim,look,lit){
   const rs=c.v.filter(v=>v[0]==='r'),flat=c.v.filter(v=>v[0]!=='r');
   if(c.v.length===1)return c.v[0];
-  if(!auto){const v=pick(c)||c.v[0];return look==='r'&&rs.length&&v[0]!=='r'?'':v}
+  if(!auto){const v=pick(c);return dim==='r'&&rs.length&&v[0]!=='r'?'':v} // asks when the chosen version isn't one this card is listed in
+  if(!lit)return '';
   if(look==='r')return rs.length===1?rs[0]:'';
-  return look==='n'&&lit&&flat.length===1&&flat[0]==='n'?'n':'';
+  return flat.length===1&&flat[0]===look?look:'';
 }
 let auto=false,lit=false,wanted='';
 async function light(on){ // Chrome only reports the light a moment after the camera starts, so wait for it
@@ -525,11 +526,11 @@ function modes(){
 }
 function settle(s,m){
   const top=m.hits[0],next=m.hits[1],all=m.any?.[0];
-  s.hits=[];for(const [a,b] of [...m.hits,...(m.any||[])]){const c=card(a,b);if(c&&!s.hits.includes(c))s.hits.push(c)}
+  s.hits=[];for(const [a,b] of all&&top&&all[2]>top[2]+.1?[...m.any,...m.hits]:[...m.hits,...(m.any||[])]){const c=card(a,b);if(c&&!s.hits.includes(c))s.hits.push(c)}
   const sure=top&&top[2]>=.6&&(!next||top[2]-next[2]>=.015)&&(!all||top[2]>=all[2]-.02);
   const c=s.hits[0];
   if(sure&&c&&state==='ready'){
-    const v=version(c,shine(m.foil),s.lit);
+    const v=version(c,shine(m.foil),m.look,s.lit);
     if(v)answer(s,c,v);else{s.state='ask';s.guess=c;navigator.vibrate?.([30,50,30]);say(`${c.name}: check which version`)}
   }
   else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
@@ -548,9 +549,10 @@ function drawShot(s){
   $('dockscan').textContent=n&&!$('scan').open?`Scan (${n})`:'Scan';
 }
 const canvas=()=>{const c=document.createElement('canvas');c.width=310;c.height=433;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.fillStyle='#808080';x.fillRect(0,0,310,433);return [c,x]};
-function send(pic,views,lit){
+async function send(pic,views,lit,more){
   const s={id:++shotId,pic,lit,state:'busy'};shots.unshift(s);drawShot(s);
-  think().postMessage({id:s.id,set:$('scanset').value,views},views);
+  const set=$('scanset').value;if(more)await more(views);
+  think().postMessage({id:s.id,set,views,frames:!!more},views);
   // old finished shots leave the strip so long sessions stay quick
   while(shots.length>60){const i=shots.findLastIndex(x=>x.state==='done');if(i<0)break;shots[i].li.remove();shots.splice(i,1)}
 }
@@ -558,9 +560,10 @@ function shoot(){
   const v=$('cam');if(!stream||!v.videoWidth)return;
   const a=v.getBoundingClientRect(),g=$('guide').getBoundingClientRect(),k=Math.max(a.width/v.videoWidth,a.height/v.videoHeight);
   const w=g.width/k*310/250,h=g.height/k*433/349,x=v.videoWidth/2+(g.left+g.width/2-a.left-a.width/2)/k-w/2,y=v.videoHeight/2+(g.top+g.height/2-a.top-a.height/2)/k-h/2;
-  const [c,t]=canvas();t.drawImage(v,x,y,w,h,0,0,310,433);
+  const snap=()=>{const [c,t]=canvas();t.drawImage(v,x,y,w,h,0,0,310,433);return [c,t.getImageData(0,0,310,433).data.buffer]},[c,first]=snap(),from=stream;
   $('guide').classList.remove('snap');void $('guide').offsetWidth;$('guide').classList.add('snap');navigator.vibrate?.(12);
-  send(c,[t.getImageData(0,0,310,433).data.buffer],auto&&lit);
+  // two more frames a moment apart: glare and foil sparkle move with your hand, the printed card doesn't
+  send(c,[first],auto&&lit,async l=>{for(let i=0;i<2;i++){await new Promise(r=>setTimeout(r,140));if(stream!==from||!v.videoWidth)return;l.push(snap()[1])}});
 }
 async function fromFiles(files){
   for(const f of files){
@@ -590,7 +593,7 @@ function openScan(){
 }
 function openFix(s){
   if(s.state==='busy')return;fixing=s;
-  const known=s.card||s.guess,vs=known?versionsOf(known):[];
+  const known=s.card||s.guess,vs=known?versionsOf(known):[];for(const v of['n','r','h'])if(known&&!vs.some(x=>x[0]===v))vs.push(v);
   $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,6).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><img alt="" ${pic(c,'small')}><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
   const p=document.createElement('canvas');p.width=310;p.height=433;p.getContext('2d').drawImage(s.pic,0,0);$('fix').querySelector('.row').append(p);
   if(!$('fix').open)$('fix').showModal();

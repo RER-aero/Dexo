@@ -1,9 +1,9 @@
-# Fetches a small picture of each card from 2023 on that the scanner doesn't know yet, to work out its fingerprint
+# Fetches a small picture of each card from 2017 on that the scanner doesn't know yet, to work out its fingerprint
 import json, io, time, urllib.request, concurrent.futures as F
 from PIL import Image
 S = json.load(open('sets.json'))
 C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
-C = [c for c in C if S[c[0]][4] >= '2023/01/01' and S[c[0]][2] not in ('Other', 'Sword & Shield')]
+C = [c for c in C if S[c[0]][4] >= '2017/01/01' and S[c[0]][2] != 'Other']
 
 def own(c): return c[12] if len(c) > 12 else c[1]   # the picture site's id, when it isn't the number
 def fetch(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
