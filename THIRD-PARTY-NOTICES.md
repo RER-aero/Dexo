@@ -1,0 +1,29 @@
+# Third-party notices
+
+The licence in LICENSE.md does not cover the material below.
+
+## TCGdex cards database
+
+Used for card versions, illustrators and picture locations (https://github.com/tcgdex/cards-database).
+
+MIT License
+
+Copyright (c) 2021 TCGdex
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Pokémon TCG Data
+
+Used for card names, sets, types, attacks and rarities (https://github.com/PokemonTCG/pokemon-tcg-data). Its repository does not state a licence.
+
+## Card pictures
+
+Loaded from TCGdex and Scrydex when the app runs. They are not stored in this repository.
+
+## Pokémon
+
+Pokémon, card names and card artwork belong to Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is an unofficial fan project.

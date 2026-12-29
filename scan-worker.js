@@ -1,101 +1,132 @@
 // Recognises a card photo on the phone itself. Each known card is stored as a tiny fingerprint
 // (a blurry 16x24 brightness grid and 8x12 colour grids); a photo is lined up and compared with all of them.
 const CW = 310, CH = 433, W = 250, H = 349;      // photo size, and the card guide centred inside it
-const SW = 48, SH = 72, FINE = 576, ROUGH = 144;
-let ids = [], fine, rough, count = 0;
 
-// Sample the photo through a pose: size s, tilt a, shift dx/dy (as a share of the card)
-const samples = new Float32Array(SW * SH * 3);
-function look(p, s, a, dx, dy) {
-  const c = Math.cos(a) * s * W / SW, q = Math.sin(a) * s * W / SW, cy = Math.cos(a) * s * H / SH, qy = Math.sin(a) * s * H / SH;
-  const ox = CW / 2 + dx * W, oy = CH / 2 + dy * H;
+// Two fingerprints per card. FULL covers the whole card. ART covers only the picture window, because under a
+// phone light the rest of a reverse holo can go nearly black while its picture stays normal.
+const spec = (x, y, w, h, sw, sh, lw, lh) => ({x, y, w, h, sw, sh, lw, lh, cw: lw / 2, ch: lh / 2, l: lw * lh, c: lw * lh / 4,
+  fine: lw * lh * 1.5, rough: lw * lh * .375, px: new Float32Array(sw * sh * 3), L: new Float32Array(lw * lh), sum: new Float32Array((lw + 1) * (lh + 1))});
+const FULL = spec(0, 0, W, H, 48, 72, 16, 24), ART = spec(25, 42, 200, 106, 48, 24, 16, 8);
+// Places to compare brightness: the picture, then three spots that are foil on a reverse holo
+const SPOTS = [[25, 42, 200, 106], [20, 165, 210, 20], [20, 250, 210, 33], [60, 12, 110, 12]], EXTRA = SPOTS.length;
+let ids = [], count = 0, lights;
+
+const at = (p, x, y, o, to) => {
+  x = x < 0 ? 0 : x > CW - 1.001 ? CW - 1.001 : x; y = y < 0 ? 0 : y > CH - 1.001 ? CH - 1.001 : y;
+  const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, k = (y0 * CW + x0) * 3;
+  const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+  for (let t = 0; t < 3; t++) to[o + t] = p[k + t] * w0 + p[k + 3 + t] * w1 + p[k + CW * 3 + t] * w2 + p[k + CW * 3 + 3 + t] * w3;
+};
+// Sample part of the card from the photo through a pose: size s, tilt a, shift dx/dy (as a share of the card)
+function look(p, [s, a, dx, dy], S, to = S.px) {
+  const c = Math.cos(a) * s, q = Math.sin(a) * s, ox = CW / 2 + dx * W - .5, oy = CH / 2 + dy * H - .5;
   let o = 0;
-  for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
-    const u = i + .5 - SW / 2, v = j + .5 - SH / 2;
-    let x = c * u - qy * v + ox - .5, y = q * u + cy * v + oy - .5;
-    x = x < 0 ? 0 : x > CW - 1.001 ? CW - 1.001 : x; y = y < 0 ? 0 : y > CH - 1.001 ? CH - 1.001 : y;
-    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, k = (y0 * CW + x0) * 3;
-    const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
-    for (let t = 0; t < 3; t++) samples[o++] = p[k + t] * w0 + p[k + 3 + t] * w1 + p[k + CW * 3 + t] * w2 + p[k + CW * 3 + 3 + t] * w3;
+  for (let j = 0; j < S.sh; j++) for (let i = 0; i < S.sw; i++, o += 3) {
+    const u = S.x + (i + .5) * S.w / S.sw - W / 2, v = S.y + (j + .5) * S.h / S.sh - H / 2;
+    at(p, c * u - q * v + ox, q * u + c * v + oy, o, to);
   }
 }
-const Lr = new Float32Array(384), sum = new Float32Array(17 * 25);
 function unit(f, a, b, k) {
   let m = 0, n = 0; for (let i = a; i < b; i++) m += f[i]; m /= b - a;
   for (let i = a; i < b; i++) { f[i] -= m; n += f[i] * f[i]; }
   n = k / (Math.sqrt(n) + 1e-6); for (let i = a; i < b; i++) f[i] *= n;
 }
-function fingerprint(f) { // fills f[0..576)
-  Lr.fill(0); f.fill(0, 0, FINE);
+const even = (f, S, o = 0) => { unit(f, o, o + S.l, .762); unit(f, o + S.l, o + S.l + S.c, .458); unit(f, o + S.l + S.c, o + S.fine, .458); };
+function fingerprint(f, S) {
+  const {L, sum, lw, lh, px} = S, kx = S.sw / lw, ky = S.sh / lh; L.fill(0); f.fill(0, 0, S.fine);
   let o = 0;
-  for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++, o += 3) {
-    const r = samples[o], g = samples[o + 1], b = samples[o + 2], s = r + g + b + 30;
-    Lr[((j / 3 | 0) * 16) + (i / 3 | 0)] += .3 * r + .59 * g + .11 * b;
-    const k = (j / 6 | 0) * 8 + (i / 6 | 0); f[384 + k] += (r - g) / s; f[480 + k] += (b - (r + g) / 2) / s;
+  for (let j = 0; j < S.sh; j++) for (let i = 0; i < S.sw; i++, o += 3) {
+    const r = px[o], g = px[o + 1], b = px[o + 2], s = r + g + b + 30;
+    L[((j / ky | 0) * lw) + (i / kx | 0)] += .3 * r + .59 * g + .11 * b;
+    const k = (j / ky / 2 | 0) * S.cw + (i / kx / 2 | 0); f[S.l + k] += (r - g) / s; f[S.l + S.c + k] += (b - (r + g) / 2) / s;
   }
   // remove slow lighting changes: subtract the average of the surrounding 9x9 cells
-  sum.fill(0);
-  for (let j = 0; j < 24; j++) { let row = 0; for (let i = 0; i < 16; i++) { row += Lr[j * 16 + i]; sum[(j + 1) * 17 + i + 1] = sum[j * 17 + i + 1] + row; } }
-  for (let j = 0; j < 24; j++) for (let i = 0; i < 16; i++) {
-    const x0 = Math.max(0, i - 4), x1 = Math.min(16, i + 5), y0 = Math.max(0, j - 4), y1 = Math.min(24, j + 5);
-    f[j * 16 + i] = Lr[j * 16 + i] - (sum[y1 * 17 + x1] - sum[y0 * 17 + x1] - sum[y1 * 17 + x0] + sum[y0 * 17 + x0]) / ((x1 - x0) * (y1 - y0));
+  const n = lw + 1; sum.fill(0);
+  for (let j = 0; j < lh; j++) { let row = 0; for (let i = 0; i < lw; i++) { row += L[j * lw + i]; sum[(j + 1) * n + i + 1] = sum[j * n + i + 1] + row; } }
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
+    const x0 = Math.max(0, i - 4), x1 = Math.min(lw, i + 5), y0 = Math.max(0, j - 4), y1 = Math.min(lh, j + 5);
+    f[j * lw + i] = L[j * lw + i] - (sum[y1 * n + x1] - sum[y0 * n + x1] - sum[y1 * n + x0] + sum[y0 * n + x0]) / ((x1 - x0) * (y1 - y0));
   }
-  unit(f, 0, 384, .762); unit(f, 384, 480, .458); unit(f, 480, 576, .458);
+  even(f, S);
 }
-function shrink(f, fo, r, ro) { // 2x2 averages of a fine fingerprint give the rough one
+function shrink(f, fo, r, ro, S) { // 2x2 averages of a fine fingerprint give the rough one
   const part = (a, w, h, b) => { for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) r[ro + b + (j / 2) * (w / 2) + i / 2] = f[fo + a + j * w + i] + f[fo + a + j * w + i + 1] + f[fo + a + j * w + w + i] + f[fo + a + j * w + w + i + 1]; };
-  part(0, 16, 24, 0); part(384, 8, 12, 96); part(480, 8, 12, 120);
-  let n = 0; for (let i = ro; i < ro + ROUGH; i++) n += r[i] * r[i];
-  n = 1 / Math.sqrt(n); for (let i = ro; i < ro + ROUGH; i++) r[i] *= n;
+  part(0, S.lw, S.lh, 0); part(S.l, S.cw, S.ch, S.l / 4); part(S.l + S.c, S.cw, S.ch, S.l / 4 + S.c / 4);
+  let n = 0; for (let i = ro; i < ro + S.rough; i++) n += r[i] * r[i];
+  n = 1 / Math.sqrt(n); for (let i = ro; i < ro + S.rough; i++) r[i] *= n;
 }
-function soften(p) { // light 3x3 blur, twice
-  let a = p, b = new Float32Array(p.length);
-  for (let t = 0; t < 2; t++) {
-    const st = t ? CW * 3 : 3, n = p.length;
-    for (let i = 0; i < n; i++) b[i] = (a[i] * 2 + a[i >= st ? i - st : i] + a[i < n - st ? i + st : i]) / 4;
-    const c = a; a = b; b = t ? c : new Float32Array(n);
-  }
+function soften(p) { // light 3x3 blur
+  let a = p;
+  for (const st of [3, CW * 3]) { const b = new Float32Array(p.length), n = p.length; for (let i = 0; i < n; i++) b[i] = (a[i] * 2 + a[i >= st ? i - st : i] + a[i < n - st ? i + st : i]) / 4; a = b; }
   return a;
 }
 const START = [];
 for (const s of [.89, .95, 1.01]) for (const a of [-.04, 0, .04]) for (const x of [-.05, 0, .05]) for (const y of [-.05, 0, .05]) START.push([s, a, x, y]);
 const NUDGE = [[.03, 0, 0, 0], [0, .02, 0, 0], [0, 0, .025, 0], [0, 0, 0, .025]];
 
-function find(p, from, to) {
-  p = soften(p);
-  const n = to - from, f = new Float32Array(FINE), q = new Float32Array(ROUGH), best = new Float32Array(n).fill(-1), pose = new Uint8Array(n), peak = [];
+function find(p, from, to, S = FULL) { // p already softened; best six as [card, score, pose]
+  const n = to - from, f = new Float32Array(S.fine), q = new Float32Array(S.rough), best = new Float32Array(n).fill(-1), pose = new Uint8Array(n), peak = [], R = S.rough, rough = S.allRough, fine = S.allFine;
   START.forEach((c, t) => {
-    look(p, ...c); fingerprint(f); shrink(f, 0, q, 0);
+    look(p, c, S); fingerprint(f, S); shrink(f, 0, q, 0, S);
     let top = -1;
-    for (let i = 0, k = from * ROUGH; i < n; i++, k += ROUGH) {
-      let d = 0; for (let j = 0; j < ROUGH; j += 4) d += q[j] * rough[k + j] + q[j + 1] * rough[k + j + 1] + q[j + 2] * rough[k + j + 2] + q[j + 3] * rough[k + j + 3];
+    for (let i = 0, k = from * R; i < n; i++, k += R) {
+      let d = 0; for (let j = 0; j < R; j += 4) d += q[j] * rough[k + j] + q[j + 1] * rough[k + j + 1] + q[j + 2] * rough[k + j + 2] + q[j + 3] * rough[k + j + 3];
       if (d > best[i]) { best[i] = d; pose[i] = t; } if (d > top) top = d;
     }
     peak.push(top);
   });
-  const lead = [...best.keys()].sort((a, b) => best[b] - best[a]).slice(0, 40), val = new Float32Array(lead.length).fill(-1);
+  const lead = [...best.keys()].sort((a, b) => best[b] - best[a]).slice(0, 40), val = new Float32Array(lead.length).fill(-1), how = [];
   const ps = new Set([...peak.keys()].sort((a, b) => peak[b] - peak[a]).slice(0, 4)); lead.slice(0, 6).forEach(i => ps.add(pose[i]));
   let poses = [...ps].map(t => START[t]);
   for (const step of [1, .5]) {
     const tries = [];
     for (const c of poses) { tries.push([c, 0]); for (const d of NUDGE) for (const g of [-step, step]) tries.push([c.map((v, i) => v + g * d[i]), 0]); }
     for (const t of tries) {
-      look(p, ...t[0]); fingerprint(f);
-      lead.forEach((i, m) => { let d = 0; for (let j = 0, k = (from + i) * FINE; j < FINE; j++, k++) d += f[j] * fine[k]; if (d > val[m]) val[m] = d; if (d > t[1]) t[1] = d; });
+      look(p, t[0], S); fingerprint(f, S);
+      lead.forEach((i, m) => { let d = 0; for (let j = 0, k = (from + i) * S.fine; j < S.fine; j++, k++) d += f[j] * fine[k]; if (d > val[m]) { val[m] = d; how[m] = t[0]; } if (d > t[1]) t[1] = d; });
     }
     poses = tries.sort((a, b) => b[1] - a[1]).slice(0, 4).map(t => t[0]);
   }
-  return [...lead.keys()].sort((a, b) => val[b] - val[a]).slice(0, 6).map(m => [from + lead[m], +val[m].toFixed(3)]);
+  return [...lead.keys()].sort((a, b) => val[b] - val[a]).slice(0, 6).map(m => [from + lead[m], +val[m].toFixed(3), how[m]]);
 }
-// Fingerprints are stored as two 4-bit steps per byte
-function unpack(b) {
-  count = b.length / (FINE / 2); fine = new Float32Array(count * FINE); rough = new Float32Array(count * ROUGH);
-  for (let c = 0; c < count; c++) {
-    const o = c * FINE;
-    for (let i = 0; i < FINE; i += 2) { const x = b[(o + i) / 2]; fine[o + i] = (x >> 4) - 7.5; fine[o + i + 1] = (x & 15) - 7.5; }
-    const f = fine.subarray(o, o + FINE); unit(f, 0, 384, .762); unit(f, 384, 480, .458); unit(f, 480, 576, .458);
-    shrink(fine, o, rough, c * ROUGH);
+const patch = new Float32Array(20 * 6 * 3);
+const bright = (p, pose) => SPOTS.map(([x, y, w, h]) => { look(p, pose, {x, y, w, h, sw: 20, sh: 6}, patch); let t = 0; for (let i = 0; i < 360; i += 3) t += .3 * patch[i] + .59 * patch[i + 1] + .11 * patch[i + 2]; return t / 120; });
+// How bright each foil spot is next to the picture, compared with the normal card: about 1 on a plain card, well below on a lit reverse holo
+function foil(p, card, pose) {
+  const now = bright(p, pose), ref = lights.subarray(card * EXTRA, card * EXTRA + EXTRA);
+  return [1, 2, 3].map(i => +((now[i] / (now[0] + 1)) / ((ref[i] + 1) / (ref[0] + 1))).toFixed(2));
+}
+// The whole card decides when it matches well; otherwise the picture alone does
+function match(p, from, to) {
+  const a = find(p, from, to);
+  if (a[0][1] >= .72) return {hits: a, foil: foil(p, a[0][0], a[0][2])};
+  const b = find(p, from, to, ART);
+  if (b[0][1] >= .78 && b[0][1] - .18 > a[0][1]) return {hits: b.map(x => [x[0], +(x[1] - .18).toFixed(3), x[2]]), foil: foil(p, b[0][0], b[0][2])};
+  return {hits: a, foil: a[0][1] >= .6 ? foil(p, a[0][0], a[0][2]) : null};
+}
+// Fingerprints are stored as two 4-bit steps per byte; the picture file also holds four brightness bytes per card
+function unpack(whole, art) {
+  count = whole.length / (FULL.fine / 2); lights = new Uint8Array(count * EXTRA);
+  for (const [S, b, extra] of [[FULL, whole, 0], [ART, art, EXTRA]]) {
+    const size = S.fine / 2 + extra, F = S.allFine = new Float32Array(count * S.fine); S.allRough = new Float32Array(count * S.rough);
+    for (let c = 0; c < count; c++) {
+      const o = c * S.fine;
+      for (let i = 0; i < S.fine; i += 2) { const x = b[c * size + i / 2]; F[o + i] = (x >> 4) - 7.5; F[o + i + 1] = (x & 15) - 7.5; }
+      even(F, S, o); shrink(F, o, S.allRough, c * S.rough, S);
+      for (let i = 0; i < extra; i++) lights[c * EXTRA + i] = b[c * size + S.fine / 2 + i];
+    }
   }
+}
+function pack(p) { // turns a reference picture into its stored bytes: [whole card, picture]
+  p = soften(p); const flat = [1, 0, 0, 0];
+  return [FULL, ART].map(S => {
+    const f = new Float32Array(S.fine), out = new Uint8Array(S.fine / 2 + (S === ART ? EXTRA : 0)); look(p, flat, S); fingerprint(f, S);
+    const cut = [0, S.l, S.l + S.c, S.fine], size = [0, 1, 2].map(t => { let s = 0; for (let k = cut[t]; k < cut[t + 1]; k++) s += f[k] * f[k]; return Math.sqrt(s / (cut[t + 1] - cut[t])) * .38 + 1e-9; });
+    const q = k => Math.max(0, Math.min(15, Math.round(f[k] / size[k < cut[1] ? 0 : k < cut[2] ? 1 : 2] + 7.5)));
+    for (let k = 0; k < S.fine; k += 2) out[k / 2] = q(k) << 4 | q(k + 1);
+    if (S === ART) bright(p, flat).forEach((v, i) => out[S.fine / 2 + i] = Math.round(v));
+    return out;
+  });
 }
 const rgb = d => { const p = new Float32Array(CW * CH * 3); for (let i = 0, o = 0; i < d.length; i += 4) { p[o++] = d[i]; p[o++] = d[i + 1]; p[o++] = d[i + 2]; } return p; };
 
@@ -105,17 +136,19 @@ if (typeof self !== 'undefined' && self.postMessage) {
     const m = e.data;
     try {
       ready ??= (async () => {
-        const [a, b] = await Promise.all([fetch('scan-cards.json'), fetch('scan-cards.bin')]);
-        if (!a.ok || !b.ok) throw Error('missing');
-        ids = await a.json(); unpack(new Uint8Array(await b.arrayBuffer()));   // ids: [setId, first, cardNumbers]
+        const [a, b, c] = await Promise.all(['scan-cards.json', 'scan-cards.bin', 'scan-art.bin'].map(f => fetch(f)));
+        if (!a.ok || !b.ok || !c.ok) throw Error('missing');
+        ids = await a.json(); unpack(new Uint8Array(await b.arrayBuffer()), new Uint8Array(await c.arrayBuffer()));   // ids: [setId, first, cardNumbers]
       })();
       await ready;
       if (m.type === 'load') return postMessage({type: 'ready', sets: ids.map(s => s[0])});
       const s = ids.find(x => x[0] === m.set), from = s ? s[1] : 0, to = s ? s[1] + s[2].length : count;
-      const best = (a, b) => m.views.map(d => find(rgb(new Uint8ClampedArray(d)), a, b)).sort((x, y) => y[0][1] - x[0][1])[0]
-        .map(([i, v]) => { const g = ids.findLast(x => x[1] <= i); return [g[0], g[2][i - g[1]], v]; });
+      const views = m.views.map(d => soften(rgb(new Uint8ClampedArray(d))));
+      const best = (a, b) => views.map(v => match(v, a, b)).sort((x, y) => y.hits[0][1] - x.hits[0][1])[0];
+      const names = l => l.map(([i, v]) => { const g = ids.findLast(x => x[1] <= i); return [g[0], g[2][i - g[1]], v]; });
       // with a set chosen, also look everywhere, to notice a card that slipped in from another set
-      postMessage({type: 'found', id: m.id, hits: best(from, to), any: s && best(0, count)});
+      const r = best(from, to), any = s && names(best(0, count).hits);
+      postMessage({type: 'found', id: m.id, hits: names(r.hits), foil: r.foil, any});
     } catch (err) { ready = undefined; postMessage({type: 'error', id: m.id}); }
   };
-} else if (typeof module !== 'undefined') module.exports = {CW, CH, W, H, FINE, look, fingerprint, soften, find, unpack, all: () => count};
+} else if (typeof module !== 'undefined') module.exports = {CW, CH, find, match, soften, unpack, pack, ART, all: () => count};

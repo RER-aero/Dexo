@@ -6,7 +6,7 @@ C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
 C = [c for c in C if S[c[0]][4] >= '2023/01/01' and S[c[0]][2] not in ('Other', 'Sword & Shield')]
 
 def get(c):
-    u = (c[10] or f"https://images.pokemontcg.io/{S[c[0]][0]}/{c[1]}_hires.png").replace('_hires.png', '.png').replace('/large', '/small')
+    u = f"https://assets.tcgdex.net/en/{c[10]}/high.webp" if c[10] else f"https://images.scrydex.com/pokemon/{S[c[0]][0]}-{c[1]}/small"
     for n in range(3):
         try:
             d = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()

@@ -7,6 +7,8 @@ def nz(s): return re.sub(r'^([a-z]*)0+(?=\d)',r'\1',s.lower())
 SP={'me55':'30th','me55c':'30th-c','zsv10pt5':'sv10.5b','rsv10pt5':'sv10.5w','pgo':'swsh10.5'}
 byname={nn(v['name']):k for k,v in V.items()}
 norm={}
+# card pictures come from TCGdex: [set, number] -> name and path
+PIC={(c['id'][:-len(c['localId'])-1],nz(c['localId'])):(c['name'],c['image'].split('/en/',1)[1]) for c in json.load(open('work/tdxcards.json')) if c.get('image')}
 for k in V: norm.setdefault(re.sub(r'([a-z])0(\d)',r'\1\2',k.lower()),k)
 C={k:{nz(n):x for n,x in v['cards'].items()} for k,v in V.items()}
 def cands(s):
@@ -39,6 +41,7 @@ for si,s in enumerate(S):
       elif y.get('foil'): k+=':'+y['foil']
       elif y.get('subtype')=='shadowless': k+=':shadowless'
       if k not in cs: cs.append(k)
+    r[10]=PIC.get((b,nz(r[1])),('',''))[1] if nn(PIC.get((b,nz(r[1])),('',''))[0])==nn(r[2]) else ''
     # one lone foil finish on a rare card is simply that card's holo
     if len(cs)==1 and cs[0][0]=='h': cs=['h']
     if not cs: G[S[si][1]]+=1; miss+=1; cs=(['n','r'] if RAR.match(r[7]) and r[7] else ['h','r'] if r[7]=='Rare Holo' else ['h']) if s[2] in('Sun & Moon','XY') and 'Promo' not in s[1] else ['n' if RAR.match(r[7]) else 'h']
