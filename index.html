@@ -72,6 +72,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 #types{padding-block:12px 18px!important}
 .mine{display:flex;width:100%;align-items:end;justify-content:space-between;gap:16px;padding:18px;margin-bottom:30px;border-radius:14px;background:var(--deep);color:#fff;text-align:start}
 .mine b{font-size:20px;line-height:1.2;font-weight:700}.mine span{font-weight:600;text-align:end}
+#dock .alt[aria-current=true],#stockbtn[aria-current=true]{background:var(--blue);color:#fff}
 #stockbtn,#scanbtn{flex:none;padding:0 22px;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:700}#stockbtn{background:var(--deep);color:#fff}
 #note{background:var(--ink);padding:12px 16px;border-radius:12px;margin:12px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:7;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 32px);padding:4px 6px 4px 18px;border-radius:26px;background:var(--ink);font-weight:600;font-size:15px}
@@ -374,7 +375,7 @@ function route(){
   if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';if(!list||s||k||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k;$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
   $('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
-  $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('dockstock').setAttribute('aria-current',mine?'page':'false');$('stockbtn').hidden=mine;
+  $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card name or number';
   if(list){find();scrollTo(0,0)}else{scrollTo(0,homeY);refresh()}
 }
@@ -383,11 +384,12 @@ function go(h){if(document.body.classList.contains('home'))homeY=scrollY;if(loca
 
 function find(keep){
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
+  for(const i of['dockstock','stockbtn'])$(i).setAttribute('aria-current',mine?'page':(cur||col)&&have==='y'?'true':'false');
   if(col){seg('have',[['','All'],['y','Have'],['n','Missing']],have);$('addto').hidden=!!col.by}
   seg('mode',[['n','Plain'],['r','Reverse holo'],['h','Holo']],add1);seg('ver',[['','Any'],['n','Plain'],['r','Reverse'],['h','Holo']],ver);
   if(!cards){$('list').textContent='';if(failed)$('status').textContent='The card list didn’t load. Check your connection and reopen the page.';return}
   const words=norm($('q').value).split(' ').filter(Boolean),text=words.join(' '),all=mine?cards.filter(c=>(saved[c.set.id]||busy[c.set.id]||wait4[c.set.id])&&owned(c)):null;if(only&&!all?.some(c=>c.set.id===only))only='';
-  const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)):cur?byId.get(cur.id)||[]:cards,found=[];
+  const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)):cur?(byId.get(cur.id)||[]).filter(c=>have!=='y'||owned(c)):cards,found=[];
   if(mine){lastOwners=owners();const have=new Set(all.map(c=>c.set));$('insets').innerHTML='<option value="">Any set</option>'+sets.filter(s=>have.has(s)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('insets').value=only;$('filter').hidden=!all.length}
   for(const c of pool){
     let score=0,ok=true;
@@ -409,7 +411,7 @@ function find(keep){
   if(type&&!kinds.includes(type))type='';
   $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}">${t||'All'}</button>`).join(''):'';
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
-  $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?'Nothing in this set matches.':'No cards match. Try just the first few letters of the name.';
+  $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):cur&&have==='y'&&hits.length?`${hits.reduce((n,c)=>n+owned(c),0).toLocaleString()} total, ${hits.length.toLocaleString()} different in your stock`:hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?(have==='y'?words.length||type?'None of your cards in this set match.':'You don’t have any cards from this set yet.':'Nothing in this set matches.'):'No cards match. Try just the first few letters of the name.';
   $('wide').hidden=!(cur&&words.length&&!hits.length);
   shown=0;$('list').textContent='';more();if(keep){while(shown<had&&shown<hits.length)more();scrollTo(0,y)}
 }
@@ -470,7 +472,10 @@ $('toast').lastChild.addEventListener('click',()=>{undo?.();undo=null;$('toast')
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){add1=b.dataset.k;for(const x of $('mode').children)x.setAttribute('aria-pressed',x===b)}});
 $('ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ver=b.dataset.k;find()}});
 $('insets').addEventListener('change',()=>{only=$('insets').value;find()});
-for(const i of['stockbtn','dockstock'])$(i).addEventListener('click',()=>go('stock'));
+for(const i of['stockbtn','dockstock'])$(i).addEventListener('click',()=>{ // inside a set or collection it stays there and shows only the cards you own
+  if(!cur&&!col)return go('stock');
+  have=have==='y'?'':'y';find();scrollTo(0,0);
+});
 $('card').addEventListener('close',()=>{if(col)find(true);refresh()});
 $('newcol').addEventListener('click',openMake);$('edit').addEventListener('click',openEdit);
 $('addto').addEventListener('click',()=>{const k=col;adding=k;go('search');find();ask('search')});
