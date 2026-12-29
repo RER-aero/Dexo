@@ -14,7 +14,9 @@ def get(path):
 
 # Saved stock is filed under these ids and numbers, so they must never change once a set is in the app
 KNOWN = {'30th': 'me55', '30th-c': 'me55c'}
-def set_id(t): return KNOWN.get(t) or re.sub(r'^([a-z]+)0+(?=\d)', r'\1', t).replace('.5', 'pt5')   # me02.5 -> me2pt5
+def set_id(t):
+    y = re.match(r'20(\d\d)[a-z]+$', t)   # McDonald's sets: 2026sv -> mcd26
+    return KNOWN.get(t) or y and 'mcd' + y[1] or re.sub(r'^([a-z]+)0+(?=\d)', r'\1', t).replace('.5', 'pt5')   # me02.5 -> me2pt5
 def number(n): return re.sub(r'^([A-Za-z]*)0+(?=\d)', r'\1', n)                                       # 005 -> 5
 def order(n):
     d = re.sub(r'\D', '', n); return (not n.isdigit(), int(d or 0), n)

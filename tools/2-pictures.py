@@ -1,10 +1,11 @@
 # Fetches a small picture of each card that the scanner doesn't know yet, to work out its fingerprint
-import json, io, re, time, urllib.request, concurrent.futures as F
+import json, io, time, urllib.request, concurrent.futures as F
 from PIL import Image
 S = json.load(open('sets.json'))
 C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
-# McDonald's and Futsal cards reuse other sets' pictures, so knowing them would only make the scanner unsure about the usual ones
-C = [c for c in C if not re.match("McDonald|Pokémon Futsal", S[c[0]][1])]
+# McDonald's and Trick or Trade cards that reuse another card's picture (its place is in the last column) would only make
+# the scanner unsure, so it knows the original and the app offers the reprint
+C = [c for c in C if len(c) < 14]
 
 def own(c): return c[12] if len(c) > 12 else c[1]   # the picture site's id, when it isn't the number
 def fetch(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()

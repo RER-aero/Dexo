@@ -360,7 +360,9 @@ function add(c){
 let add1='n',ver='',mine=false,only='',artOK=false;
 const seg=(el,list,cur)=>$(el).innerHTML=list.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('');
 // "25" becomes "25/102" when the set prints a total; promo-style numbers stay as they are
-const printed=c=>/^\d+$/.test(c.n)&&c.set.total&&!/promo/i.test(c.set.name)?[c.n,'/'+c.set.total]:[c.n,''];
+// McDonald's and Trick or Trade cards are reprints: c.of is the card whose picture they reuse
+const original=c=>c.of&&card(...c.of.split('/')),reprints=c=>twins.get(c.set.id+'/'+c.id)||[],twins=new Map;
+const printed=c=>/^tot/.test(c.set.id)&&original(c)?printed(original(c)):/^\d+$/.test(c.n)&&c.set.total&&!/promo/i.test(c.set.name)?[c.n,'/'+c.set.total]:[c.n,''];
 
 const divider=(s,i)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(s.name)}</b><small><span class="n">${esc(s.count)} cards</span><br>${esc(s.date.slice(0,4))}</small></button></li>`;
 function drawHome(){$('recent').innerHTML=sets.slice(0,RECENT).map(divider).join('');$('older').hidden=false}
@@ -447,13 +449,13 @@ async function get(f,size){
   return JSON.parse(await new Blob(parts).text());
 }
 async function start(kept){
-  const first=get('cards-new.json',269386),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
+  const first=get('cards-new.json',238240),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
     drawHome();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1]}));
-    const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c)}cards=(cards||[]).concat(a);refresh()};
+    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:x[12]||x[1],of:x[13]}));
+    const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
@@ -518,9 +520,10 @@ function think(){
   brain.onerror=()=>{say('The scanner didn’t start. Reopen the app and try again.');brain=null};
   brain.postMessage({type:'load'});return brain;
 }
+const copies=id=>(byId.get(id)||[]).some(c=>c.of); // a set of reprints: scanned as the originals, then swapped
 function fillSets(){
   const keep=$('scanset').value||(cur&&!mine?cur.id:'');
-  $('scanset').innerHTML='<option value="">Any set</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
+  $('scanset').innerHTML='<option value="">Any set</option>'+sets.filter(s=>!scannable||scannable.includes(s.id)||copies(s.id)).map(s=>`<option value="${esc(s.id)}">Only ${esc(s.name)}</option>`).join('');
   $('scanset').value=keep;if($('scanset').value!==keep)$('scanset').value='';
 }
 // Under the phone's light the foil part of a reverse holo goes dark while its picture doesn't. 'r' reverse, 'n' not, '' can't tell
@@ -546,9 +549,14 @@ function modes(){
   seg('smode',l,auto?'auto':add1);
 }
 function settle(s,m){
+  if(s.pack){
+    const l=[];for(const [a,b,v] of m.hits){const c=card(a,b),r=c&&(c.set.id===s.pack?c:reprints(c).find(x=>x.set.id===s.pack));if(r&&!l.some(x=>x[1]===r.id))l.push([r.set.id,r.id,v])}
+    m={...m,any:m.hits,hits:l};
+  }
   const top=m.hits[0],next=m.hits[1],all=m.any?.[0];
   s.hits=[];for(const [a,b] of all&&top&&all[2]>top[2]+.1?[...m.any,...m.hits]:[...m.hits,...(m.any||[])]){const c=card(a,b);if(c&&!s.hits.includes(c))s.hits.push(c)}
   const sure=top&&top[2]>=.6&&(!next||top[2]-next[2]>=.015)&&(!all||top[2]>=all[2]-.02);
+  s.hits=[...new Set(s.hits.flatMap((c,i)=>i<2?[c,...reprints(c),...(original(c)?[original(c)]:[])]:[c]))];
   const c=s.hits[0];
   if(sure&&c&&state==='ready'){
     const v=version(c,shine(m.foil),m.look,s.lit);
@@ -572,7 +580,7 @@ function drawShot(s){
 const canvas=()=>{const c=document.createElement('canvas');c.width=310;c.height=433;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.fillStyle='#808080';x.fillRect(0,0,310,433);return [c,x]};
 async function send(pic,views,lit,more){
   const s={id:++shotId,pic,lit,state:'busy'};shots.unshift(s);drawShot(s);
-  const set=$('scanset').value;if(more)await more(views);
+  let set=$('scanset').value;if(copies(set)){s.pack=set;set=''}if(more)await more(views);
   think().postMessage({id:s.id,set,views,frames:!!more},views);
   // old finished shots leave the strip so long sessions stay quick
   while(shots.length>60){const i=shots.findLastIndex(x=>x.state==='done');if(i<0)break;shots[i].li.remove();shots.splice(i,1)}
@@ -615,7 +623,7 @@ function openScan(){
 function openFix(s){
   if(s.state==='busy')return;fixing=s;
   const known=s.card||s.guess,vs=known?versionsOf(known):[];for(const v of['n','r','h'])if(known&&!vs.some(x=>x[0]===v))vs.push(v);
-  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,6).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><img alt="" ${pic(c,'small')}><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
+  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,9).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><img alt="" ${pic(c,'small')}><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
   const p=document.createElement('canvas');p.width=310;p.height=433;p.getContext('2d').drawImage(s.pic,0,0);$('fix').querySelector('.row').append(p);
   if(!$('fix').open)$('fix').showModal();
 }
