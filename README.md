@@ -24,7 +24,7 @@ Your stock and photos stay in your browser. Photos are matched on the phone and 
 
 ## Google Drive backup
 
-Optional, and off until `CLIENT_ID` in `index.html` is filled in. To make one, in the [Google Cloud console](https://console.cloud.google.com):
+Optional. `CLIENT_ID` in `index.html` belongs to this site's address, so a copy hosted elsewhere needs its own (leave it empty to turn the feature off). To make one, in the [Google Cloud console](https://console.cloud.google.com):
 
 1. Create a project and turn on the Google Drive API.
 2. Set up the consent screen as External with only the `drive.file` scope, then publish it. Left in testing, only listed test users can connect.

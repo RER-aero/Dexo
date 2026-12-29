@@ -678,7 +678,7 @@ function bringIn(d){
 }
 // Google Drive backup. The app has no server: Google sends this page a one-hour key that only opens files the app itself made.
 // The key can be renewed without asking, but only by a quick trip to Google's page, so that happens when the app opens or on a tap.
-const CLIENT_ID='';
+const CLIENT_ID='749034020137-cqhil4nk9h6el11r0vaj1p1uvv4342ta.apps.googleusercontent.com';
 if(CLIENT_ID&&!window.claude){
   const SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/',DAY={hour:'numeric',minute:'2-digit'};
   let D={},key=null,running=false,again=false,other=null,msg='',timer;
