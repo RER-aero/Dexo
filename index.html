@@ -433,7 +433,7 @@ async function get(f,size){
   return JSON.parse(await new Blob(parts).text());
 }
 async function start(kept){
-  const first=get('cards-new.json',305348),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
+  const first=get('cards-new.json',269379),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
     drawHome();drawCols();route();
@@ -511,10 +511,16 @@ function version(c,look,lit){
   if(look==='r')return rs.length===1?rs[0]:'';
   return look==='n'&&lit&&flat.length===1&&flat[0]==='n'?'n':'';
 }
-let auto=false,torch=false;
-async function light(on){try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});return true}catch(e){return false}}
+let auto=false,lit=false,wanted='';
+async function light(on){ // Chrome only reports the light a moment after the camera starts, so wait for it
+  const t=stream?.getVideoTracks()[0];if(!t)return false;
+  for(let i=0;on&&!t.getCapabilities?.().torch;i++){if(i>=12||t.readyState!=='live'||!t.getCapabilities)return false;await new Promise(r=>setTimeout(r,200))}
+  try{await t.applyConstraints({advanced:[{torch:on}]})}catch(e){return false}
+  if(t!==stream?.getVideoTracks()[0])return false;
+  lit=on;return true;
+}
 function modes(){
-  const l=[['n','Plain'],['r','Reverse'],['h','Holo']];if(torch)l.unshift(['auto','Auto']);
+  const l=[['n','Plain'],['r','Reverse'],['h','Holo']];if(stream)l.unshift(['auto','Auto']);
   seg('smode',l,auto?'auto':add1);
 }
 function settle(s,m){
@@ -554,7 +560,7 @@ function shoot(){
   const w=g.width/k*310/250,h=g.height/k*433/349,x=v.videoWidth/2+(g.left+g.width/2-a.left-a.width/2)/k-w/2,y=v.videoHeight/2+(g.top+g.height/2-a.top-a.height/2)/k-h/2;
   const [c,t]=canvas();t.drawImage(v,x,y,w,h,0,0,310,433);
   $('guide').classList.remove('snap');void $('guide').offsetWidth;$('guide').classList.add('snap');navigator.vibrate?.(12);
-  send(c,[t.getImageData(0,0,310,433).data.buffer],auto);
+  send(c,[t.getImageData(0,0,310,433).data.buffer],auto&&lit);
 }
 async function fromFiles(files){
   for(const f of files){
@@ -573,10 +579,10 @@ async function camOn(){
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
     if(n!==camTry||!$('scan').open){s.getTracks().forEach(t=>t.stop());return}
     stream=s;$('cam').srcObject=s;$('shoot').disabled=false;$('cam').play().catch(()=>{});
-    torch=!!s.getVideoTracks()[0].getCapabilities?.().torch;if(auto&&!(torch&&await light(true)))auto=false;modes();
+    modes();if(auto&&!await light(true)&&n===camTry){auto=false;modes()}
   }catch(e){$('shoot').disabled=true;say(e.name==='NotAllowedError'?'Camera access is off. Allow it in your phone’s settings, or use Photos.':'The camera didn’t start. Close other camera apps, or use Photos.')}
 }
-function camOff(){camTry++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null}
+function camOff(){camTry++;stream?.getTracks().forEach(t=>t.stop());stream=null;lit=false;$('cam').srcObject=null}
 function openScan(){
   if(!cards||state!=='ready')return;
   $('scanset').value='';fillSets();modes();
@@ -606,8 +612,8 @@ $('shoot').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.
 $('look').addEventListener('click',nextFix);
 $('pics').addEventListener('change',()=>{const f=[...$('pics').files];$('pics').value='';fromFiles(f)});
 $('smode').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
-  if(k==='auto'){if(!auto&&await light(true)){auto=true;say('Light on. Plain or reverse holo is picked for you')}else if(!auto)say('The light didn’t turn on, so pick the version yourself')}
+  const b=e.target.closest('button');if(!b)return;const k=wanted=b.dataset.k;
+  if(k==='auto'){if(!auto){const on=await light(true);if(wanted!=='auto'){if(on)light(false);return}auto=on;say(on?'Light on. Plain or reverse holo is picked for you':'This browser can’t turn the light on, so pick the version yourself')}}
   else{if(auto)light(false);auto=false;add1=k}
   modes();
 });

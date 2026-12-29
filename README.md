@@ -17,7 +17,7 @@ Then open http://localhost:8000.
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card from 2023 on, used for scanning
 - `sw.js`: makes it open offline. Change `VERSION` in it every time you change the app, or phones keep the old copy
-- `tools/refresh.sh`: rebuilds the card list and scanning fingerprints when new sets come out (also needs Python's Pillow, and about 3 GB of free space while it runs)
+- `tools/refresh.sh`: run it when a new set comes out. It adds the set to the card list and the scanner, and updates `VERSION` for you. It needs Node, and Python with Pillow. Then commit and push the changes
 
 Your stock and photos stay in your browser. Photos are matched on the phone and never uploaded. Use "Save a backup" on the home screen to keep a copy.
 
@@ -27,6 +27,6 @@ You're welcome to read this code, run it and learn from it for noncommercial pur
 
 ## Credits
 
-Card data and pictures come from [TCGdex](https://github.com/tcgdex/cards-database) and [Pokémon TCG Data](https://github.com/PokemonTCG/pokemon-tcg-data), with [Scrydex](https://scrydex.com) as the backup for pictures. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+New sets and pictures come from [TCGdex](https://tcgdex.dev). Sets up to Delta Reign (November 2026) were first listed from [Pokémon TCG Data](https://github.com/PokemonTCG/pokemon-tcg-data), which is no longer used. Pictures have [Scrydex](https://scrydex.com) as the backup. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Unofficial fan project, not affiliated with Nintendo or The Pokémon Company.

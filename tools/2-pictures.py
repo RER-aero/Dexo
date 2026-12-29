@@ -1,0 +1,44 @@
+# Fetches a small picture of each card from 2023 on that the scanner doesn't know yet, to work out its fingerprint
+import json, io, time, urllib.request, collections, concurrent.futures as F
+from PIL import Image
+S = json.load(open('sets.json'))
+C = json.load(open('cards-new.json')) + json.load(open('cards-old.json'))
+C = [c for c in C if S[c[0]][4] >= '2023/01/01' and S[c[0]][2] not in ('Other', 'Sword & Shield')]
+
+def fetch(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+scrydex = 'https://images.scrydex.com/pokemon/{}/small'
+CARD_BACK = fetch(scrydex.format('none-0'))   # Scrydex sends this instead of an error when it has no picture
+
+def get(c):
+    u = f"https://assets.tcgdex.net/en/{c[10]}/high.webp" if c[10] else scrydex.format(f'{S[c[0]][0]}-{c[1]}')
+    for n in range(3):
+        try:
+            d = fetch(u)
+            if d == CARD_BACK: err = 'no picture yet'; break
+            im = Image.open(io.BytesIO(d)).convert('RGB').resize((250, 349), Image.LANCZOS)
+            # stretch the edge pixels outwards, like the margin round the card in a photo
+            big = im.resize((310, 433)); big.paste(im, (30, 42))
+            return big.tobytes()
+        except Exception as e: err = e; time.sleep(1 + n)
+    print('skipped', u, err)
+
+# where each known card's fingerprint is now; cards sharing a printed number are told apart by their order
+old = {}; seen = collections.Counter()
+for s, first, numbers in json.load(open('scan-cards.json')):
+    for i, n in enumerate(numbers): old[s, n, seen[s, n]] = first + i; seen[s, n] += 1
+seen.clear(); keyed = []
+for c in C: k = (S[c[0]][0], c[1]); keyed.append((c, old.get((*k, seen[k])))); seen[k] += 1
+todo = [c for c, at in keyed if at is None]
+ids = []; plan = []; fresh = 0   # plan: for each card, its old place, or -1 for the next new picture
+with open('work/refs.raw', 'wb') as out, F.ThreadPoolExecutor(8) as pool:
+    got = pool.map(get, todo)
+    for c, at in keyed:
+        if at is None:
+            raw = next(got)
+            if not raw: continue
+            out.write(raw); fresh += 1
+        if not ids or ids[-1][0] != S[c[0]][0]: ids.append([S[c[0]][0], len(plan), []])
+        ids[-1][2].append(c[1]); plan.append(-1 if at is None else at)
+json.dump(plan, open('work/plan.json', 'w'))
+json.dump(ids, open('work/scan-cards.json', 'w'), separators=(',', ':'))
+print(len(plan), 'cards the scanner knows,', fresh, 'new')

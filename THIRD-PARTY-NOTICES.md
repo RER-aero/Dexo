@@ -4,7 +4,7 @@ The licence in LICENSE.md does not cover the material below.
 
 ## TCGdex cards database
 
-Used for card versions, illustrators and picture locations (https://github.com/tcgdex/cards-database).
+Used for new sets, card versions, illustrators and picture locations (https://github.com/tcgdex/cards-database).
 
 MIT License
 
@@ -18,7 +18,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Pokémon TCG Data
 
-Used for card names, sets, types, attacks and rarities (https://github.com/PokemonTCG/pokemon-tcg-data). Its repository does not state a licence.
+Used for the names, types, attacks and rarities of sets up to Delta Reign (November 2026). Newer sets don't use it (https://github.com/PokemonTCG/pokemon-tcg-data). Its repository does not state a licence.
 
 ## Card pictures
 
