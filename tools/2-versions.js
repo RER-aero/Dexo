@@ -9,5 +9,5 @@ for(const ser of fs.readdirSync(D)){if(ser.endsWith('.ts')||/Pocket/.test(ser))c
    const nm=(s.match(/name:\s*\{[^}]*?en:\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`([^`]*)`)/)||[]);
    const m=s.match(/^\s*variants\s*:\s*/m);let v=null;
    if(m){const i=m.index+m[0].length;try{v=eval('('+bal(s,i)+')')}catch(e){bad++}}
-   o.cards[f.slice(0,-3)]=[nm[1]||nm[2]||nm[3]||'',v];}}}
+   const il=s.match(/^\s*illustrator\s*:\s*(?:"([^"]*)"|'([^']*)')/m)||[];o.cards[f.slice(0,-3)]=[nm[1]||nm[2]||nm[3]||'',v,il[1]||il[2]||''];}}}
 fs.writeFileSync('work/var.json',JSON.stringify(out));console.log(Object.keys(out).length,'bad',bad);

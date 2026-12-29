@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pokémon card finder</title>
-<meta name="claude:search" content="A stock tracker for English Pokémon trading cards. Pick a set from a stack of coloured box dividers, or search by card name or printed number, or scan cards with the camera one after another, then count the copies you own, with plain, holo and reverse holo tracked separately. My stock searches only owned cards by name, set, type or version. Quiet navy page with sets as overlapping dividers and cards laid out like a binder page, coloured by energy type. Also known as a TCG collection or inventory tracker.">
+<meta name="claude:search" content="A stock tracker for English Pokémon trading cards. Pick a set from a stack of coloured box dividers, or search by card name or printed number, or scan cards with the camera one after another, then count the copies you own, with plain, holo and reverse holo tracked separately. Build your own collections around a Pokémon, an illustrator or hand-picked cards and see what is missing. My stock searches only owned cards by name, set, type or version. Quiet navy page with sets as overlapping dividers and cards laid out like a binder page, coloured by energy type. Also known as a TCG collection or inventory tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#212c50">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -83,6 +83,38 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 .count button+output+button{background:var(--sun)}.count button:disabled{opacity:.4}
 .count output{width:46px;text-align:center;font-size:20px;font-weight:700}
 .other{min-height:44px;padding:0;background:none;color:var(--blue);font-weight:700;text-align:start}
+/* Pop-up panels: swipe down to close */
+dialog{overscroll-behavior:contain}
+.top{position:sticky;top:0;z-index:2}
+.top .x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;background:#0000002e;display:grid;place-items:center;padding:0}
+.top h2{flex:1}.top{align-items:center}
+@media(max-width:679px){
+ .top{padding-top:26px}#fix .body,#make .body,#pickcol .body{padding-top:30px}
+ .top::before,#fix::before,#make::before,#pickcol::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:currentColor;opacity:.4}
+}
+/* My collections */
+.kit{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+@media(min-width:680px){.kit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kit button{display:block;width:100%;padding:14px 18px 16px;border-radius:14px;background:var(--deep);text-align:start}
+.kit .l{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:10px}
+.kit b{font:400 21px/1.1 var(--fat);overflow-wrap:break-word}.kit small{flex:none;font-size:14px;font-weight:600}
+.bar{display:block;height:7px;border-radius:4px;background:#151c36;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--sun)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
+#home .line h2{padding:0;font-size:20px}
+.line button,#edit{min-height:44px;padding:0 18px;border-radius:22px;background:var(--deep);font-weight:700}
+#own .hint{margin:0 0 6px;color:#c9d0e6}#own{padding-bottom:34px}
+#colbar{padding-top:14px}#colbar .bar{background:var(--deep);max-width:520px}
+#list li.miss .pc{opacity:.38;filter:grayscale(1)}
+.plus.in span{background:var(--sun)}
+#picking{position:sticky;top:72px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sun);color:var(--ink);border-radius:14px;padding:6px 8px 6px 16px;font-weight:700}
+#picking button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700}
+#make .body>h2,#pickcol h2{font-size:24px;padding-bottom:14px}
+#make .seg,#pickcol .seg{background:#e6e9f4;margin-bottom:16px;width:max-content;max-width:100%}#make .seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#make label{display:block;font-weight:700;margin-bottom:14px}#make input{display:block;width:100%;height:52px;margin-top:6px;border:2px solid #aab2cf;border-radius:12px;padding:0 14px;font-size:17px;background:#fff}
+.sug{list-style:none;margin:0 0 14px;padding:0;max-height:min(290px,38vh);overflow:auto}
+.sug button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 4px;background:none;border-bottom:1px solid #d5d9f3;border-radius:0;text-align:start;font-weight:700}.sug small{flex:none;font-size:14px;font-weight:500;color:#5c6190}
+.sug [aria-pressed=true] small{color:var(--ink);font-weight:700}
+.act .main{background:var(--ink);color:#fff;grid-column:1/-1}.act .bad{color:#a3172c}
 /* Scanner */
 #scan{width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#0d1226;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:none}
 #scan[open]{display:flex;flex-direction:column}
@@ -147,9 +179,9 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card name or number" placeholder="Card name or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
-<section id="cards" hidden><h2 id="title"></h2><p id="status" role="status"></p><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
-<section id="keep"><h2>Back up my stock</h2><p>Your stock is saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
+<section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
+<section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><h2 id="title"></h2><p id="status" role="status"></p><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
+<section id="keep"><h2>Back up my stock</h2><p>Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data from the open Pokémon TCG Data and TCGdex projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="dockstock" type="button">My stock</button></div>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
@@ -160,6 +192,8 @@ dialog :focus-visible{outline-color:var(--ink)}
 <div class="seg" id="smode" role="group" aria-label="Count cards as"></div>
 <div class="fire"><label class="pics">Photos<input id="pics" type="file" accept="image/*" multiple></label><button type="button" id="shoot" aria-label="Take picture"></button><button type="button" id="look" disabled>Check</button></div></div>
 </dialog>
+<dialog id="make" aria-labelledby="makeh"></dialog>
+<dialog id="pickcol" aria-labelledby="pch"></dialog>
 <dialog id="fix" aria-labelledby="fixt"></dialog>
 <dialog id="card" aria-labelledby="cname"></dialog>
 <script>
@@ -232,11 +266,78 @@ function paintStock(){
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     if(!$('home').hidden)document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');e.textContent=per[s.id]?`${per[s.id]} of ${s.count}`:`${s.count} cards`});
   }
-  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
+  paintCols();
+  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col)li.className=n?'':'miss';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
   if($('card').open)document.querySelectorAll('.vers li[data-v]').forEach(li=>{const n=own(hits[at],li.dataset.v);li.querySelector('output').textContent=n;const [a,b]=li.querySelectorAll('button');a.disabled=state!=='ready'||!n;b.disabled=state!=='ready'});
   else if(mine&&cards&&owners()!==lastOwners)find(true);
 }
 let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||busy[c.set.id]||wait4[c.set.id]?k+(owned(c,ver)?c.set.id+c.n+' ':''):k,'');
+// Your own collections. "by" follows a Pokémon or illustrator, so new sets join by themselves;
+// "add" and "drop" are cards put in or taken out by hand, as "set/number".
+let cols=[],col=null,adding=null,have='';const memo=new Map;
+const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
+const readCols=()=>{try{cols=tidy(JSON.parse(localStorage.getItem('card-collections')||'[]'))}catch(e){cols=[]}memo.clear()};readCols();
+function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
+const ref2=c=>c.set.id+'/'+c.n;
+const fits=(by,c)=>by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ');
+const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
+function members(k){let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
+function toggle(k,c){
+  const r=ref2(c),auto=k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023');
+  if(isIn(k,c)){k.add=k.add.filter(x=>x!==r);if(auto)k.drop.push(r)}else{k.drop=k.drop.filter(x=>x!==r);if(!auto)k.add.push(r)}
+  keepCols();
+}
+function drawCols(){$('nocol').hidden=cols.length>0;$('kit').innerHTML=cols.map(k=>`<li><button type="button" data-go="col-${k.id}"><span class="l"><b>${esc(k.name)}</b><small></small></span><span class="bar"><i style="width:0"></i></span></button></li>`).join('')}
+const tally=k=>{const m=members(k);let n=0;for(const c of m)if(owned(c))n++;return [n,m.length]};
+function paintCols(){
+  if(!$('home').hidden)[...$('kit').children].forEach((li,i)=>{const [n,t]=tally(cols[i]);li.querySelector('small').textContent=whole?`${n} of ${t}`:'Loading…';li.querySelector('i').style.width=(t?n/t*100:0)+'%'});
+  if(col){const [n,t]=tally(col);$('colfill').style.width=(t?n/t*100:0)+'%';if(!$('q').value&&!type&&!have&&t)$('status').textContent=`You have ${n.toLocaleString()} of ${t.toLocaleString()}`}
+}
+// Suggestions: every Pokémon by its plain name ("Dark Charizard" and "Charizard ex" both belong to Charizard), and every illustrator
+let sugs=null;
+function suggest(){
+  if(sugs)return sugs;
+  const names=new Map,arts=new Map,REG=/^(galarian|hisuian|paldean|alolan|single strike|rapid strike|(teal|wellspring|hearthflame|cornerstone) mask) /;
+  for(const c of cards){if(c.k==='P'&&!names.has(c.key))names.set(c.key,c.name);if(c.akey){const a=arts.get(c.akey);if(a)a[1]++;else arts.set(c.akey,[c.artist,1])}}
+  const base=new Map;
+  for(const [k,n] of names){const w=k.split(' ');let small=true;for(let i=0;i<w.length&&small;i++)for(let j=i+1;j<=w.length;j++)if(j-i<w.length&&names.has(w.slice(i,j).join(' '))){small=false;break}
+    if(small){const m=k.match(REG);if(m)base.set(k.slice(m[0].length),n.slice(m[0].length));else base.set(k,n)}}
+  const count=new Map([...base.keys()].map(k=>[k,0]));
+  for(const c of cards)if(c.k==='P'){const w=c.key.split(' '),seen=new Set;for(let i=0;i<w.length;i++)for(let j=i+1;j<=Math.min(w.length,i+4);j++)seen.add(w.slice(i,j).join(' '));for(const x of seen)if(count.has(x))count.set(x,count.get(x)+1)}
+  const out={name:[...base].map(([k,n])=>[k,n,count.get(k)]),artist:[...arts].map(([k,[n,t]])=>[k,n,t])};
+  if(whole)sugs=out;return out;
+}
+let making=null;
+const newId=()=>Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36).padStart(2,'0');
+function openMake(){
+  if(!cards)return;making={k:'name'};
+  $('make').innerHTML=`<div class="body"><h2 id="makeh">New collection</h2><div class="seg" id="mk" role="group" aria-label="Collect"></div><label><span id="mlab"></span><input id="mq" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60"></label><ul class="sug" id="ms"></ul><div class="act"><button type="button" class="main" id="mgo">Choose cards</button><button type="button" class="shut">Cancel</button></div></div>`;
+  drawMake();$('make').showModal();$('mq').focus();
+}
+function drawMake(){
+  seg('mk',[['name','Pokémon'],['artist','Illustrator'],['own','My own']],making.k);const own1=making.k==='own';
+  $('mlab').textContent=own1?'Name it':making.k==='name'?'Which Pokémon?':'Which illustrator?';$('mgo').hidden=!own1;$('ms').hidden=own1;if(!own1)drawSug();
+}
+function drawSug(){
+  const q=norm($('mq').value),l=suggest()[making.k].map(x=>[!q?0:x[0]===q?3:x[0].startsWith(q)?2:(' '+x[0]).includes(' '+q)?1:-1,x]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]||b[1][2]-a[1][2]).slice(0,30);
+  $('ms').innerHTML=l.length?l.map(([,x])=>`<li><button type="button" data-v="${esc(x[0])}" data-n="${esc(x[1])}"><span>${esc(x[1])}</span><small>${x[2].toLocaleString()} ${x[2]===1?'card':'cards'}</small></button></li>`).join(''):`<li>${whole?'No match. Try fewer letters.':'Still loading older sets…'}</li>`;
+}
+function create(name,by){const k={id:newId(),name:name.slice(0,60),by,since:0,add:[],drop:[]};cols.push(k);keepCols();$('make').close();return k}
+function openEdit(){
+  const k=col,sure=false;
+  $('make').innerHTML=`<div class="body"><h2 id="makeh">Edit collection</h2><label>Name<input id="mq" autocomplete="off" maxlength="60"></label>${k.by?'<div class="seg" id="ms2" role="group" aria-label="Cards from"></div>':''}${k.drop.length?`<p>${k.drop.length} taken out by hand. <button type="button" class="other" id="mback">Put them back</button></p>`:''}<div class="act"><button type="button" class="main" id="msave">Save</button><button type="button" class="bad" id="mdel">Delete</button><button type="button" class="shut" style="grid-column:auto">Cancel</button></div></div>`;
+  $('mq').value=k.name;making={k:'edit',since:k.since};
+  if(k.by){const d=()=>seg('ms2',[['0','Every set'],['2023','2023 and newer']],String(making.since));d();$('ms2').onclick=e=>{const b=e.target.closest('button');if(b){making.since=+b.dataset.k;d()}}}
+  if($('mback'))$('mback').onclick=()=>{k.drop=[];keepCols();find();$('make').close()};
+  $('msave').onclick=()=>{k.name=$('mq').value.trim()||k.name;k.since=making.since;keepCols();find();$('make').close()};
+  $('mdel').onclick=()=>{if($('mdel').dataset.sure){cols=cols.filter(x=>x!==k);$('make').close();keepCols();go('')}else{$('mdel').dataset.sure=1;$('mdel').textContent='Tap again to delete'}};
+  $('make').showModal();
+}
+function openPickCol(c){
+  const draw=()=>{$('pickcol').innerHTML=`<div class="body"><h2 id="pch">${esc(c.name)}</h2>${cols.length?`<ul class="sug">${cols.map((k,i)=>`<li><button type="button" data-i="${i}" aria-pressed="${isIn(k,c)}"><span>${esc(k.name)}</span><small>${isIn(k,c)?'In it. Tap to take out':'Tap to add'}</small></button></li>`).join('')}</ul>`:'<p>You have no collections yet. Make one from the home screen first.</p>'}<div class="act"><button type="button" class="shut">Done</button></div></div>`};
+  draw();$('pickcol').onclick=e=>{const b=e.target.closest('button');if(e.target===$('pickcol')||b?.classList.contains('shut'))$('pickcol').close();else if(b){toggle(cols[b.dataset.i],c);draw()}};
+  $('pickcol').showModal();
+}
 let undo=null,tt,whole=false;
 const pick=c=>c.v.includes(add1)?add1:c.v.length===1?c.v[0]:add1==='n'&&c.v.includes('h')?'h':'';
 function add(c){
@@ -262,23 +363,24 @@ function drawOlder(){
 }
 function route(){
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
-  const s=sets.find(x=>x.id===id)||null,list=!!s||h==='search'||h==='stock';const was=mine;mine=h==='stock';
-  if(s!==cur||!list||was!==mine){type='';ver='';only='';if(!list||s||mine||was)$('q').value=''}
-  cur=s;document.body.classList.toggle('home',!list);
+  const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
+  if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';if(!list||s||k||mine||was)$('q').value=''}
+  cur=s;col=k;$('colbar').hidden=!k;$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
   $('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
-  $('adding').hidden=mine;$('filter').hidden=!mine;$('dockstock').setAttribute('aria-current',mine?'page':'false');$('stockbtn').hidden=mine;
-  $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':'Card name or number';
+  $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('dockstock').setAttribute('aria-current',mine?'page':'false');$('stockbtn').hidden=mine;
+  $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card name or number';
   if(list){find();scrollTo(0,0)}else{scrollTo(0,homeY);refresh()}
 }
 let homeY=0;
 function go(h){if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
 
 function find(keep){
-  const y=scrollY,had=shown;$('title').className=cur&&!mine?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:'All sets';
+  const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
+  if(col){seg('have',[['','All'],['y','Have'],['n','Missing']],have);$('addto').hidden=!!col.by}
   seg('mode',[['n','Plain'],['r','Reverse holo'],['h','Holo']],add1);seg('ver',[['','Any'],['n','Plain'],['r','Reverse'],['h','Holo']],ver);
   if(!cards){$('list').textContent='';if(failed)$('status').textContent='The card list didn’t load. Check your connection and reopen the page.';return}
   const words=norm($('q').value).split(' ').filter(Boolean),text=words.join(' '),all=mine?cards.filter(c=>(saved[c.set.id]||busy[c.set.id]||wait4[c.set.id])&&owned(c)):null;if(only&&!all?.some(c=>c.set.id===only))only='';
-  const pool=mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)):cur?byId.get(cur.id)||[]:cards,found=[];
+  const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)):cur?byId.get(cur.id)||[]:cards,found=[];
   if(mine){lastOwners=owners();const have=new Set(all.map(c=>c.set));$('insets').innerHTML='<option value="">Any set</option>'+sets.filter(s=>have.has(s)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('insets').value=only;$('filter').hidden=!all.length}
   for(const c of pool){
     let score=0,ok=true;
@@ -300,7 +402,7 @@ function find(keep){
   if(type&&!kinds.includes(type))type='';
   $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}">${t||'All'}</button>`).join(''):'';
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
-  $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':cur?'Nothing in this set matches.':'No cards match. Try just the first few letters of the name.';
+  $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?'Nothing in this set matches.':'No cards match. Try just the first few letters of the name.';
   $('wide').hidden=!(cur&&words.length&&!hits.length);
   shown=0;$('list').textContent='';more();if(keep){while(shown<had&&shown<hits.length)more();scrollTo(0,y)}
 }
@@ -315,7 +417,7 @@ function open(i){
   const rows=[['Set',`${c.set.name} (${c.set.date.slice(0,4)})`],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',c.rarity],['Artist',c.artist]].filter(r=>r[1]);
   const url=big(c),vs=versionsOf(c),more4=['n','h','r','x'].filter(v=>!vs.includes(v));
   const line=v=>`<li data-v="${esc(v)}"><span>${esc(vname(v))}</span><span class="count"><button type="button" data-d="-1" aria-label="Remove one ${esc(vname(v))}">−</button><output>0</output><button type="button" data-d="1" aria-label="Add one ${esc(vname(v))}">+</button></span></li>`;
-  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p></div><div class="body">${artOK?`<img class="big" alt="${esc(c.name)} card" src="${esc(url)}">`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}</ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class="act"><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
+  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<img class="big" alt="${esc(c.name)} card" src="${esc(url)}">`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}</ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0;
   const also=$('also');if(also)also.onclick=()=>{also.insertAdjacentHTML('beforebegin',more4.map(line).join(''));also.remove();paintStock()};
   paintStock();
@@ -328,15 +430,15 @@ async function get(f,size){
   return JSON.parse(await new Blob(parts).text());
 }
 async function start(kept){
-  const first=get('cards-new.json',317156),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
+  const first=get('cards-new.json',326851),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
     sets=(await get('sets.json')).map((x,i)=>({id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
-    drawHome();route();
+    drawHome();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],att:x[9],img:x[10],v:x[11].split(',')}));
+    const pack=l=>l.map(x=>({set:sets[x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(',')}));
     const take=l=>{const a=pack(l);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);byId.get(c.set.id).push(c)}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
-    const more2=await later;take(more2);whole=true;if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
+    const more2=await later;take(more2);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
   if(!$('cards').hidden)find();
 }
@@ -351,7 +453,7 @@ $('back').addEventListener('click',()=>go(''));$('older').addEventListener('clic
 $('wide').addEventListener('click',()=>{const v=$('q').value;go('search');$('q').value=v;find()});
 $('home').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.set)go('set-'+b.dataset.set);else if(b?.dataset.go)go(b.dataset.go)});
 $('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('types').scrollLeft;type=b.dataset.t;find();$('types').scrollLeft=x});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const fast=document.activeElement===$('q')&&/\d/.test($('q').value);if(!add(hits[b.dataset.add]))open(+b.dataset.add);else if(fast){$('q').value='';find()}}else open(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add&&adding){toggle(adding,hits[b.dataset.add]);return}if(b.dataset.add){const fast=document.activeElement===$('q')&&/\d/.test($('q').value);if(!add(hits[b.dataset.add]))open(+b.dataset.add);else if(fast){$('q').value='';find()}}else open(+b.dataset.i)});
 $('list').addEventListener('pointerdown',e=>{if(e.target.closest('.plus')&&document.activeElement===$('q'))e.preventDefault()});
 $('list').addEventListener('mousedown',e=>{if(e.target.closest('.plus')&&document.activeElement===$('q'))e.preventDefault()}); // keeps the keypad up
 $('list').addEventListener('error',e=>{if(e.target.tagName==='IMG'){e.target.parentNode.classList.remove('pic');e.target.remove()}},true);
@@ -360,9 +462,21 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ver=b.dataset.k;find()}});
 $('insets').addEventListener('change',()=>{only=$('insets').value;find()});
 for(const i of['stockbtn','dockstock'])$(i).addEventListener('click',()=>go('stock'));
-$('card').addEventListener('close',()=>refresh());
-$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
+$('card').addEventListener('close',()=>{if(col)find(true);refresh()});
+$('newcol').addEventListener('click',openMake);$('edit').addEventListener('click',openEdit);
+$('addto').addEventListener('click',()=>{const k=col;adding=k;go('search');find();ask('search')});
+$('picking').lastChild.addEventListener('click',()=>{const k=adding;adding=null;go('col-'+k.id)});
+$('have').addEventListener('click',e=>{const b=e.target.closest('button');if(b){have=b.dataset.k;find()}});
+$('make').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(e.target===$('make')||b?.classList.contains('shut')){$('make').close();return}if(!b||making.k==='edit')return;
+  if(b.dataset.k){making.k=b.dataset.k;$('mq').value='';drawMake();$('mq').focus()}
+  else if(b.dataset.v)go('col-'+create(b.dataset.n,{k:making.k,v:b.dataset.v}).id);
+  else if(b.id==='mgo'){const n=$('mq').value.trim();if(!n){$('mq').focus();return}adding=create(n,null);go('search');$('picking').hidden=false;ask('search')}
+});
+$('make').addEventListener('input',e=>{if(e.target.id==='mq'&&['name','artist'].includes(making.k))drawSug()});
+$('make').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();(making.k==='edit'?$('msave'):making.k==='own'?$('mgo'):$('mq')).click();if(making.k==='name'||making.k==='artist')$('mq').blur()}});
+$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'cols' in b.dataset){openPickCol(hits[at]);return}if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':col?'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
 const io=new IntersectionObserver(e=>e[0].isIntersecting&&more(),{rootMargin:'900px'});io.observe($('end'));
 $('list').addEventListener('focusin',()=>shown<hits.length&&$('list').lastElementChild.contains(document.activeElement)&&more());
 // Scanner: every tap grabs a frame at once; matching runs in the background, in order
@@ -471,6 +585,27 @@ $('look').addEventListener('click',nextFix);
 $('pics').addEventListener('change',()=>{const f=[...$('pics').files];$('pics').value='';fromFiles(f)});
 $('smode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){add1=b.dataset.k;for(const x of $('smode').children)x.setAttribute('aria-pressed',x===b)}});
 document.addEventListener('visibilitychange',()=>{if($('scan').open)document.hidden?camOff():camOn()});
+// Swipe a panel down to close it: from its top edge any time, or from anywhere once it is scrolled to the top
+for(const id of['card','fix','make','pickcol']){
+  const d=$(id);let g=null;
+  d.addEventListener('touchstart',e=>{
+    g=null;if(e.touches.length>1||innerWidth>=680||e.target.closest('input'))return;
+    const list=e.target.closest('.sug');if(!e.target.closest('.top')&&(d.scrollTop>0||list&&list.scrollTop>0))return;
+    g={x:e.touches[0].clientX,y:e.touches[0].clientY,t:e.timeStamp,dy:0,on:false};
+  },{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
+    if(!g.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(dy<=0||Math.abs(dx)>dy){g=null;return}g.on=true;d.style.transition='none'}
+    if(e.cancelable)e.preventDefault();g.dy=Math.max(0,dy);d.style.transform=`translateY(${g.dy}px)`;
+  },{passive:false});
+  const end=e=>{
+    if(!g?.on){g=null;return}
+    const shut=e.type==='touchend'&&(g.dy>110||g.dy>30&&g.dy/(e.timeStamp-g.t)>.5);g=null;
+    d.style.transition='transform .18s ease-out';d.style.transform=shut?'translateY(100%)':'';
+    setTimeout(()=>{if(shut)d.close();d.style.transition=d.style.transform=''},shut?170:190);
+  };
+  d.addEventListener('touchend',end);d.addEventListener('touchcancel',end);
+}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({q:$('q').value,type,add1,ver,only}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
@@ -479,7 +614,7 @@ openStock();
 $('save').onclick=async()=>{
   for(const s in wait4)flush(s);
   const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-  const f=new File([JSON.stringify({app:'pokemon-card-finder',stock:local()})],`card-stock-${day}.json`,{type:'application/json'});
+  const f=new File([JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols})],`card-stock-${day}.json`,{type:'application/json'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('kept').textContent='Backup saved.'}catch(e){if(e.name!=='AbortError')$('kept').textContent='The backup didn’t save. Try again.'}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('kept').textContent='Backup saved to your downloads.';
 };
@@ -490,15 +625,16 @@ $('file').onchange=async()=>{
     const d=JSON.parse(await f.text());if(d.app!=='pokemon-card-finder'||!d.stock||typeof d.stock!=='object')throw 0;
     const clean={};let n=0;
     for(const s of sets){for(const k in d.stock[s.id]||{})for(const v in d.stock[s.id][k]){const q=d.stock[s.id][k][v];if(Number.isInteger(q)&&q>=0&&q<=9999&&/^[a-z0-9:-]{1,30}$/.test(v)){((clean[s.id]??={})[k]??={})[v]=q;n+=q}}}
-    if(!n){$('kept').textContent='That backup has no cards in it, so nothing changed.';return}
+    const got=tidy(d.collections);for(const k of got){const i=cols.findIndex(x=>x.id===k.id);if(i<0)cols.push(k);else cols[i]=k}if(got.length)keepCols();
+    if(!n&&!got.length){$('kept').textContent='That backup is empty, so nothing changed.';return}
     // counts in the file win; cards that are only on this phone stay
     for(const s in clean)wait4[s]=mix(wait4[s],clean[s]);for(const s in clean)flush(s);
-    refresh();$('kept').textContent=`Restored ${n.toLocaleString()} cards.`;
+    refresh();$('kept').textContent=`Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
   }catch(e){$('kept').textContent='That file isn’t a card finder backup.'}
 };
 if(!window.claude){
   navigator.storage?.persist?.().catch(()=>{});
-  addEventListener('storage',e=>{if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
+  addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{
     if(r.waiting&&navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});r.waiting.postMessage('update')}
   }).catch(()=>{});

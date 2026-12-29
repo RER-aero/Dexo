@@ -25,6 +25,8 @@ for si,s in enumerate(S):
   if sc<len(per[si])*.9: badset.append((s[1],b,sc,len(per[si])))
   for r in per[si]:
     x=C[b].get(nz(r[1])); v=x and nn(x[0])==nn(r[2]) and x[1]
+    r[8]=re.sub(r'\s+',' ',r[8]).strip(' —')
+    if not r[8] and x and nn(x[0])==nn(r[2]): r[8]=x[2]  # illustrator missing from the first list
     cs=[]
     if isinstance(v,dict): v=[{'type':t} for t in ('normal','holo','reverse') if v.get(t)]+([{'type':'normal' if v.get('normal') else 'holo','stamp':['1st-edition']}] if v.get('firstEdition') else [])
     for y in v or []:
