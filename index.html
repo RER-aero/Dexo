@@ -153,6 +153,8 @@ dialog{overscroll-behavior:contain}
 .opts [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .opts img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block;background:#cdd3e6;margin-bottom:6px}.opts span{padding:0 6px}
 #fix .seg{background:#e6e9f4;flex-wrap:wrap;margin-bottom:16px}#fix .seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.rar{position:absolute;left:7px;bottom:7px;height:22px;min-width:22px;padding:0 5px;border-radius:11px;background:#fff;color:#16181f;display:flex;align-items:center;justify-content:center;gap:1px;font:800 12px/1 Figtree,sans-serif;pointer-events:none;box-shadow:0 0 0 1.5px #0e124066}
+.pc:not(.pic)~.rar{bottom:48px}.rar svg{display:block;height:14px;width:auto}dd .rar{position:static;display:inline-flex;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1.5px #0e124033}
 /* Card art, where the page is allowed to load it */
 .art .pc.pic{padding:0;background:var(--c)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .big{display:block;width:min(62%,250px);margin:0 auto 18px;border-radius:11px}
@@ -169,6 +171,7 @@ footer{font-size:14px;padding-block:40px 28px;color:#c9d0e6}
  body{padding-bottom:84px}
  #dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1.1fr .9fr 1fr 1.1fr;gap:7px;padding:12px 12px 14px;background:var(--deep)}
  #dock button{min-height:58px;padding:0;border-radius:29px;font-size:16px;font-weight:700}
+ body:not(.home) #dock{grid-template-columns:1fr 1.02fr 1.2fr 1.05fr 1.3fr;gap:5px;padding-inline:8px}body:not(.home) #dock button{font-size:clamp(13px,3.75vw,15px)}
  #stockbtn,#scanbtn{display:none}#toast{bottom:96px}body.typing #toast{bottom:16px}
  #dock .go{padding:0}#dock .alt{background:#fff;color:var(--ink)}
  body.typing #dock{display:none}
@@ -192,7 +195,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
-<div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="dockstock" type="button">My stock</button></div>
+<div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="byrare" type="button" hidden>Rarity</button><button class="alt" id="dockstock" type="button">My stock</button></div>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <dialog id="scan" aria-label="Scan cards">
 <div class="eye"><video id="cam" playsinline muted autoplay></video><div id="guide"></div><p id="say" role="status"></p></div>
@@ -389,6 +392,25 @@ const short=s=>s.ja?s.name.replace(' (Japanese)',''):s.name;
 function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||document.body.classList.contains('home')}
 function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem('card-lang',l)}catch(e){}drawHome();drawLang();refresh()}
 for(const i of['lang1','lang2'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.k);if(!$('cards').hidden)find()});
+// Rarity marks, drawn here to match what is printed next to the card's number: shapes on English cards, letters on Japanese ones
+const STAR='M8 1.2l2 4.6 5 .5-3.8 3.3 1.2 4.9L8 11.9l-4.4 2.6 1.2-4.9L1 6.3l5-.5z',GOLD='#f7b500',DARK='#16181f';
+const stars=(...l)=>`<svg viewBox="0 0 ${l.length*14+2} 16">${l.map(([f,o],i)=>`<path transform="translate(${i*14})" d="${STAR}" fill="${f}" stroke="${o||f}" stroke-width="1.3" stroke-linejoin="round"/>`).join('')}</svg>`;
+const [BLACK,WHITE,SILVER,YELLOW,HOLLOW]=[[DARK],['#fff',DARK],['#c9d1dc','#6b7482'],[GOLD,'#c98a00'],['#fff','#e09a00']];
+// name on file: [how rare, from 0 up; the mark]
+const RARE={Common:[10,'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/></svg>'],Uncommon:[20,'<svg viewBox="0 0 16 16"><path d="M8 1.2 14.8 8 8 14.8 1.2 8z"/></svg>'],Rare:[30,stars(BLACK)],
+  Promo:[35,`<svg viewBox="0 0 36 16"><path transform="translate(10)" d="${STAR}" fill="${DARK}"/><rect y="5" width="36" height="7.4" rx="1.5" fill="#fff"/><text x="18" y="11.6" text-anchor="middle" font-size="8.6" font-weight="800" textLength="33" fill="${DARK}">PROMO</text></svg>`],
+  'Rare Holo':[40,stars(BLACK)],'Classic Collection':[44,''],'Pikachu Rare':[45,'<svg viewBox="0 0 16 16"><path d="M9.6.8 3 9h4l-1.4 6.2L13 6.6H8.7z" fill="#f7c600" stroke="#16181f" stroke-width="1" stroke-linejoin="round"/></svg>'],
+  'Rare BREAK':[47,stars(WHITE)],'Rare Prime':[48,stars(WHITE)],'Double Rare':[50,stars(BLACK,BLACK)],'Rare Holo EX':[50,stars(WHITE)],'Rare Holo ex':[50,stars(BLACK)],'Rare Holo GX':[50,stars(WHITE)],'Rare Holo V':[50,stars(WHITE)],'Holo Rare V':[50,stars(WHITE)],'Rare Holo LV.X':[51,stars(BLACK)],
+  'Rare Holo VSTAR':[52,stars(WHITE)],'Holo Rare VSTAR':[52,stars(WHITE)],'Rare Holo VMAX':[53,stars(WHITE)],'Holo Rare VMAX':[53,stars(WHITE)],'Trainer Gallery Rare Holo':[56,stars(WHITE)],
+  'Rare Prism Star':[58,stars(BLACK)],'Rare ACE':[59,stars(WHITE)],'ACE SPEC Rare':[59,stars(['#e5109c'])],'Radiant Rare':[60,stars(WHITE)],'Amazing Rare':[61,'<svg viewBox="0 0 16 16"><path d="M8 8V0l3 2.5z" fill="#e8392e"/><path d="M8 8l3-5.5 4.4.4L14 7z" fill="#f59a1b"/><path d="M8 8l6-1 1.6 4-4 .6z" fill="#7bbf3a"/><path d="M8 8l3.6 3.6L10 16l-2.6-3z" fill="#1fa7a0"/><path d="M8 8l-.6 5L3 14.6 3.4 10z" fill="#2f6fd0"/><path d="M8 8l-4.6 2L0 6.6l4-1z" fill="#8a4bc0"/><path d="M8 8 4 5.6 4.4 1.4 8 3z" fill="#e0469b"/><path d="M8 4.4 11 12H9.3l-.5-1.4H7.2L6.700 12H5zm0 3.100-.5 1.700h1z" fill="#fff"/></svg>'],
+  'Rare Shiny':[65,stars(BLACK)],'Shiny Rare':[65,stars(HOLLOW)],'Illustration Rare':[70,stars(YELLOW)],LEGEND:[72,stars(YELLOW)],'Ultra Rare':[75,stars(SILVER,SILVER)],'Rare Ultra':[75,stars(WHITE)],MEGA_ATTACK_RARE:[78,stars(['#f49ac8','#d9408f'],['#8fd6a4','#1f9a50'])],
+  'Shiny Ultra Rare':[80,stars(HOLLOW,HOLLOW)],'Rare Shiny GX':[80,stars(WHITE)],'Rare Shining':[82,stars(WHITE)],'Rare Holo Star':[84,stars(BLACK)],'Rare Rainbow':[86,stars(WHITE)],'Rare Secret':[88,stars(WHITE)],'Special Illustration Rare':[90,stars(YELLOW,YELLOW)],
+  'Hyper Rare':[94,stars(YELLOW,YELLOW,YELLOW)],'Futuristic Rare':[96,stars(['#7b2a9a'])],'Black White Rare':[97,stars(['#8b919c'],['#fff','#8b919c'])],'Mega Hyper Rare':[99,`<svg viewBox="0 0 16 16"><path d="M8 .8 10.300 5.700 15.200 8 10.300 10.300 8 15.200 5.700 10.300.8 8 5.700 5.700z" fill="${GOLD}" stroke="${DARK}" stroke-width="1.200" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.500" fill="${DARK}"/></svg>`]};
+const LETTERS={Common:'C',Uncommon:'U',Rare:'R','Double Rare':'RR','Illustration Rare':'AR','Ultra Rare':'SR','Special Illustration Rare':'SAR','Hyper Rare':'UR','Mega Hyper Rare':'MUR','ACE SPEC Rare':'ACE','Shiny Rare':'S','Shiny Ultra Rare':'SSR','Black White Rare':'BWR','Futuristic Rare':'FUR',Promo:'PROMO'};
+// The Japanese list files a few gold cards under other names, so go by what those cards have printed on them
+const rare=c=>!c.set.ja?c.rarity:c.rarity==='Secret Rare'?/^M/.test(c.set.code)?'Ultra Rare':'Hyper Rare':c.rarity==='Mega Hyper Rare'&&/^SV/.test(c.set.code)?'Hyper Rare':c.rarity;
+const mark=c=>{const r=rare(c),m=c.set.ja?LETTERS[r]:r==='Rare Holo EX'&&c.set.series==='EX'?RARE.Rare[1]:r==='Rare Shining'&&c.set.series==='Neo'?stars(BLACK,BLACK,BLACK):RARE[r]?.[1];return m?`<span class="rar" aria-hidden="true"${c.set.ja&&r==='ACE SPEC Rare'?' style="color:#e5109c"':''}>${m}</span>`:''};
+const byRare=(a,b)=>(RARE[rare(b)]?.[0]||0)-(RARE[rare(a)]?.[0]||0)||(a.set===b.set?byNum(a,b):0);
 const divider=(s,i)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(short(s))}</b><small><span class="n">${esc(s.count)} cards</span><br>${s.ja?'Japanese ':''}${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
 // Starred sets sit at the top of the home screen, in the order they were starred
 let pins=[];
@@ -411,7 +433,7 @@ function route(){
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
   if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';sort='';if(!list||s||k||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
-  drawLang();$('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
+  drawLang();$('byrare').hidden=!list;$('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
   if(list){find();scrollTo(0,0)}else{for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
@@ -430,6 +452,7 @@ const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there t
 function find(keep){
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
   for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
+  $('byrare').setAttribute('aria-current',sort==='rarity');
   for(const i of['dockstock','stockbtn'])$(i).setAttribute('aria-current',mine?'page':(cur||col)&&have==='y'?'true':'false');
   if(col||cur)seg('have',[['','All'],['y','Have'],['n','Missing']],have);if(col)$('addto').hidden=!!col.by;
   seg('mode',[['n','Plain'],['r','Reverse holo'],['h','Holo']],add1);seg('ver',[['','Any'],['n','Plain'],['r','Reverse'],['h','Holo']],ver);
@@ -458,14 +481,14 @@ function find(keep){
   if(type&&!kinds.includes(type))type='';
   $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}">${t||'All'}</button>`).join(''):'';
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
-  if(sort==='name')hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||byNum(a,b));else if(sort==='number')hits.sort(byNum);
+  if(sort==='name')hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||byNum(a,b));else if(sort==='number')hits.sort(byNum);else if(sort==='rarity')hits.sort(byRare);
   $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):cur&&have==='y'&&hits.length?`${hits.reduce((n,c)=>n+owned(c),0).toLocaleString()} total, ${hits.length.toLocaleString()} different in your stock`:cur&&have==='n'&&hits.length?`${hits.length.toLocaleString()} missing`:hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?(have==='y'?words.length||type?'None of your cards in this set match.':'You don’t have any cards from this set yet.':have==='n'?words.length||type?'None of the cards you’re missing match.':'Nothing missing. You have every card in this set.':'Nothing in this set matches.'):setHits.length?'No single cards match, but here’s the set.':'No cards match. Try just the first few letters of the name.';
   $('wide').hidden=!(cur&&words.length&&!hits.length);
   shown=0;$('list').textContent='';more();if(keep){while(shown<had&&shown<hits.length)more();scrollTo(0,y)}
 }
 function more(){
   const next=hits.slice(shown,shown+PAGE);if(!next.length)return;
-  $('list').insertAdjacentHTML('beforeend',next.map((c,i)=>`<li><button type="button" aria-label="${esc(c.name)}, number ${esc(c.n)}" class="pc${artOK?' pic':''}${PLAIN.test(c.rarity)?'':' foil'}" data-i="${shown+i}" style="${tint(c)}"><b>${esc(c.name)}</b><span>${cur?'':`<small>${esc(c.set.code||c.set.name)}</small>`}<i${c.n.length>2?' class="long"':''}>${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mine?'':`<button type="button" class="plus" data-add="${shown+i}" aria-label="Add ${esc(c.name)}"><span><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg></span></button>`}</li>`).join(''));
+  $('list').insertAdjacentHTML('beforeend',next.map((c,i)=>`<li><button type="button" aria-label="${esc(c.name)}, number ${esc(c.n)}" class="pc${artOK?' pic':''}${PLAIN.test(c.rarity)?'':' foil'}" data-i="${shown+i}" style="${tint(c)}"><b>${esc(c.name)}</b><span>${cur?'':`<small>${esc(c.set.code||c.set.name)}</small>`}<i${c.n.length>2?' class="long"':''}>${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}${mine?'':`<button type="button" class="plus" data-add="${shown+i}" aria-label="Add ${esc(c.name)}"><span><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg></span></button>`}</li>`).join(''));
   shown+=next.length;refresh();
 }
 // Pictures come from TCGdex, with Scrydex as the backup when one is missing or fails to load
@@ -476,10 +499,10 @@ const pic=(c,z)=>`src="${esc(z==='large'?big(c):art(c))}"${c.img?` data-spare="$
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')return;if(m.dataset.spare){m.src=m.dataset.spare;delete m.dataset.spare;return}m.parentNode?.classList.remove('pic');m.remove()},true);
 function open(i){
   at=i;const c=hits[i];
-  const rows=[['Set',`${short(c.set)} (${c.set.ja?'Japanese, ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',c.rarity],['Artist',c.artist]].filter(r=>r[1]);
+  const rows=[['Set',`${short(c.set)} (${c.set.ja?'Japanese, ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',rare(c)==='MEGA_ATTACK_RARE'?'Mega Attack Rare':rare(c)],['Artist',c.artist]].filter(r=>r[1]);
   const url=big(c),vs=versionsOf(c),more4=['n','h','r','x'].filter(v=>!vs.includes(v));
   const line=v=>`<li data-v="${esc(v)}"><span>${esc(vname(v))}</span><span class="count"><button type="button" data-d="-1" aria-label="Remove one ${esc(vname(v))}">−</button><output>0</output><button type="button" data-d="1" aria-label="Add one ${esc(vname(v))}">+</button></span></li>`;
-  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}</ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
+  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}</ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Rarity'?mark(c):''}${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0;
   const also=$('also');if(also)also.onclick=()=>{also.insertAdjacentHTML('beforebegin',more4.map(line).join(''));also.remove();paintStock()};
   paintStock();
@@ -516,6 +539,7 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
   if(!inList())return ask(m);
   sort=sort===k?'':k;find();scrollTo(0,0);
 });
+$('byrare').addEventListener('click',()=>{sort=sort==='rarity'?'':'rarity';find();scrollTo(0,0)}); // rarest first
 $('back').addEventListener('click',()=>go(''));$('older').addEventListener('click',drawOlder);
 $('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.ja?'ja':'en');go('search');$('q').value=v;find()});
 $('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id)?pins.filter(x=>x!==cur.id):[...pins,cur.id];keepPins()});
