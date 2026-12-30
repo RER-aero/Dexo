@@ -7,7 +7,7 @@ RECENT = 14  # how many sets go in cards-new.json; the same number as RECENT in 
 def get(path):
     for n in range(4):
         try:
-            q = urllib.request.Request('https://api.tcgdex.net/v2/en/' + path, headers={'User-Agent': 'pokemon-card-stock'})
+            q = urllib.request.Request('https://api.tcgdex.net/v2/en/' + path, headers={'User-Agent': 'dexo'})
             return json.load(urllib.request.urlopen(q, timeout=30))
         except Exception as e: err = e; time.sleep(1 + 2 * n)
     raise SystemExit(f'TCGdex did not answer for {path}: {err}. Nothing was changed.')

@@ -28,7 +28,7 @@ Optional. `CLIENT_ID` in `index.html` belongs to this site's address, so a copy 
 
 1. Create a project and turn on the Google Drive API.
 2. Set up the consent screen as External with only the `drive.file` scope, then publish it. Left in testing, only listed test users can connect.
-3. Create an OAuth client of type Web application, with the app's exact address as an authorised redirect URI, including the final slash: `https://rer-aero.github.io/pokemon-card-stock/`
+3. Create an OAuth client of type Web application, with the app's exact address as an authorised redirect URI, including the final slash: `https://rer-aero.github.io/dexo/`
 
 The client ID isn't a secret. The app doesn't need the client secret, so never put that here.
 
