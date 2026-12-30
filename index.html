@@ -39,7 +39,15 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 @media(hover:hover){.box button:hover{transform:translateY(-6px)}}
 @media(min-width:680px){.box{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
 @media(min-width:1020px){.box{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#older{display:block;width:100%;min-height:56px;margin-top:6px;border-radius:28px;background:var(--deep);font-weight:700}
+/* Sets on the home screen are folded away by era */
+.more{display:block;width:100%;min-height:52px;margin-top:6px;border-radius:26px;background:var(--deep);font-weight:700}
+.era{border-radius:14px;background:var(--deep);margin-bottom:8px}.era h3{margin:0;font:inherit}.era h4{margin:14px 0 24px;font-size:17px}
+.era h3 button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 18px;text-align:start;background:none;color:inherit}
+.era h3 span{flex:1;min-width:0}.era h3 b,.era h3 small{display:block}.era h3 b{font-size:18px;line-height:1.25;font-weight:700}.era h3 small{font-size:14px;line-height:1.35;color:#c9d0e6;font-weight:500}
+.era h3 svg{flex:none;transition:transform .16s ease-out}.era [aria-expanded=true] svg{transform:rotate(180deg)}
+.era.on{background:none}.era.on h3 button{background:var(--deep);border-radius:14px;margin-bottom:26px}
+.star{display:inline-block;width:18px;height:18px;margin-left:7px;vertical-align:-1px}
+#hello{padding:18px;margin-bottom:30px;border-radius:14px;background:var(--deep)}#hello b{font-size:20px}#hello p{margin:6px 0 16px;color:#c9d0e6}#hello button{width:100%;min-height:54px;border-radius:27px;font-weight:700}
 
 #starred[hidden]{display:none}#starred{padding-bottom:36px}.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#star{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}#star[hidden]{display:none}#star[aria-pressed=true]{color:var(--sun)}#star[aria-pressed=true] svg{fill:currentColor}
 #title{font-size:clamp(28px,7vw,42px);line-height:1;padding-top:12px}
@@ -106,7 +114,7 @@ dialog{overscroll-behavior:contain}
 .line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
 #home .line h2{padding:0;font-size:20px}
 .line button,#edit{min-height:44px;padding:0 18px;border-radius:22px;background:var(--deep);font-weight:700}
-#own .hint{margin:0 0 6px;color:#c9d0e6}#own{padding-bottom:34px}
+#own .hint{margin:0 0 6px;color:#c9d0e6}#own{padding-bottom:34px}#eras+#own{padding:34px 0 0}
 #sethits{margin-top:18px;padding-bottom:26px}#sethits[hidden]{display:none}#sethits .bar{background:#d3d8ea}
 #colbar.plainset #edit,#colbar.plainset #addto{display:none}
 .box button{flex-wrap:wrap}.box b{flex:1}.box .bar{width:100%;background:#d3d8ea}.box .bar i{background:var(--blue)}.box .bar[hidden]{display:none}
@@ -191,7 +199,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><button class="mine" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>Starred sets</h2></div><ul class="box" id="pinned"></ul></section><div class="line" id="setline"><h2>Sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><ul class="box" id="recent"></ul><button id="older" type="button" hidden>Show older sets</button><div id="rest"></div></section>
+<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
@@ -292,6 +300,7 @@ function paintStock(){
   if(cards){
     let all=0,kinds=0;const per={};
     for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[]){const n=owned(c);if(n){all+=n;kinds++;per[s]=(per[s]||0)+1}}
+    drawMine();const fresh=state==='ready'&&!all;$('hello').hidden=!fresh;$('minebtn').hidden=fresh;
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');r=b.querySelector('.bar'),got=per[s.id]||0;e.textContent=got?`${got} of ${s.count}`:`${s.count} cards`;r.hidden=!got;r.firstChild.style.width=got/s.count*100+'%'});
     if(cur)paintSet();
@@ -317,7 +326,8 @@ function toggle(k,c){
   if(isIn(k,c)){k.add=k.add.filter(x=>x!==r);if(auto)k.drop.push(r)}else{k.drop=k.drop.filter(x=>x!==r);if(!auto)k.add.push(r)}
   keepCols();
 }
-function drawCols(){$('nocol').hidden=cols.length>0;$('kit').innerHTML=cols.map(k=>`<li><button type="button" data-go="col-${k.id}"><span class="l"><b>${esc(k.name)}</b><small></small></span><span class="bar"><i style="width:0"></i></span></button></li>`).join('')}
+function drawCols(){$('nocol').hidden=cols.length>0;if(cols.length)$('setline').before($('own'));else $('eras').after($('own')); // nothing made yet: keep out of the way, under the sets
+  $('kit').innerHTML=cols.map(k=>`<li><button type="button" data-go="col-${k.id}"><span class="l"><b>${esc(k.name)}</b><small></small></span><span class="bar"><i style="width:0"></i></span></button></li>`).join('')}
 const tally=k=>{const m=members(k);let n=0;for(const c of m)if(owned(c))n++;return [n,m.length]};
 function paintCols(){
   if(!$('home').hidden)[...$('kit').children].forEach((li,i)=>{const [n,t]=tally(cols[i]);li.querySelector('small').textContent=whole?`${n} of ${t}`:'Loading…';li.querySelector('i').style.width=(t?n/t*100:0)+'%'});
@@ -411,22 +421,40 @@ const LETTERS={Common:'C',Uncommon:'U',Rare:'R','Double Rare':'RR','Illustration
 const rare=c=>!c.set.ja?c.rarity:c.rarity==='Secret Rare'?/^M/.test(c.set.code)?'Ultra Rare':'Hyper Rare':c.rarity==='Mega Hyper Rare'&&/^SV/.test(c.set.code)?'Hyper Rare':c.rarity;
 const mark=c=>{const r=rare(c),m=c.set.ja?LETTERS[r]:r==='Rare Holo EX'&&c.set.series==='EX'?RARE.Rare[1]:r==='Rare Shining'&&c.set.series==='Neo'?stars(BLACK,BLACK,BLACK):RARE[r]?.[1];return m?`<span class="rar" aria-hidden="true"${c.set.ja&&r==='ACE SPEC Rare'?' style="color:#e5109c"':''}>${m}</span>`:''};
 const byRare=(a,b)=>(RARE[rare(b)]?.[0]||0)-(RARE[rare(a)]?.[0]||0)||(a.set===b.set?byNum(a,b):0);
-const divider=(s,i)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(short(s))}</b><small><span class="n">${esc(s.count)} cards</span><br>${s.ja?'Japanese ':''}${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
-// Starred sets sit at the top of the home screen, in the order they were starred
+const STARRED='<svg class="star" viewBox="0 0 16 16" role="img" aria-label="starred"><path d="'+STAR+'" fill="#ffd166" stroke="#0e1240" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const divider=(s,i,star)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(short(s))}${star?STARRED:''}</b><small><span class="n">${esc(s.count)} cards</span><br>${s.ja?'Japanese ':''}${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
 let pins=[];
 const tidyPins=l=>[...new Set(Array.isArray(l)?l:[])].filter(x=>typeof x==='string'&&/^[a-z0-9]{1,20}$/.test(x)).slice(0,300);
 const readPins=()=>{try{pins=tidyPins(JSON.parse(localStorage.getItem('card-pins')||'[]'))}catch(e){pins=[]}};readPins();
+// My sets: the starred ones, then the ones with the most cards in them. Four show until asked for the rest
+let allMine=false,shownMine=null;
+const holds=s=>{const ids=new Set;for(const o of[saved,busy,wait4])for(const id in o[s]||{})ids.add(id);let n=0;for(const id of ids)for(const v of new Set([saved,busy,wait4].flatMap(o=>Object.keys(o[s]?.[id]||{}))))if((wait4[s]?.[id]?.[v]??busy[s]?.[id]?.[v]??saved[s]?.[id]?.[v]??0)>0){n++;break}return n};
+function drawMine(){
+  const got=new Map;for(const k of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))if(!pins.includes(k)){const n=holds(k);if(n)got.set(k,n)}
+  const l=[...pins,...[...got].sort((a,b)=>b[1]-a[1]).map(x=>x[0])].map(id=>sets.find(s=>s.id===id)).filter(Boolean),most=Math.max(4,pins.length),now=allMine?l:l.slice(0,most),key=now.map(s=>s.id+(pins.includes(s.id)?'*':'')).join();
+  $('starred').hidden=!l.length;$('allmine').hidden=l.length<=most;$('allmine').textContent=allMine?'Show fewer':`Show all ${l.length} of my sets`;
+  if(key!==shownMine){shownMine=key;$('pinned').innerHTML=now.map((s,i)=>divider(s,i,pins.includes(s.id))).join('')}
+}
 function drawPins(){
-  const l=pins.map(id=>sets.find(s=>s.id===id)).filter(Boolean);$('starred').hidden=!l.length;$('pinned').innerHTML=l.map(divider).join('');
   $('star').hidden=!cur;const on=!!cur&&pins.includes(cur.id);$('star').setAttribute('aria-pressed',on);refresh();
 }
 function keepPins(){try{localStorage.setItem('card-pins',JSON.stringify(pins));changed();note('')}catch(e){note('That star couldn’t be saved on this device.')}drawPins()}
 const backup=()=>JSON.stringify({app:'pokemon-card-finder',stock:local(),collections:cols,...(pins.length?{pins}:{})});
-function drawHome(){const ja=lang==='ja';$('recent').innerHTML=(ja?sets.filter(s=>s.ja):sets.slice(0,RECENT)).map(divider).join('');$('rest').innerHTML='';$('older').hidden=ja}
-function drawOlder(){
-  const g=new Map;for(const s of sets.slice(RECENT))if(!s.ja)g.set(s.series,[...(g.get(s.series)||[]),s]);
-  $('rest').innerHTML=[...g].map(([n,l])=>`<h2>${esc(n)}</h2><ul class="box">${l.map(divider).join('')}</ul>`).join('');
-  $('older').hidden=true;refresh();
+// Sets by era, newest first. Small series join a neighbour, and promos, starter kits and the like go under the main sets
+const ERA={Platinum:'Diamond & Pearl and Platinum','Diamond & Pearl':'Diamond & Pearl and Platinum',EX:'Ruby & Sapphire (EX)',NP:'Ruby & Sapphire (EX)','E-Card':'The first sets',Neo:'The first sets',Gym:'The first sets',Base:'The first sets',Other:'McDonald’s, Trick or Trade and more',POP:'McDonald’s, Trick or Trade and more'};
+const era=s=>s.id==='base6'||s.id==='si1'?'The first sets':ERA[s.series]||s.series,EXTRA=/Promos|Trainer Kit|Starter Set|Deck Build Box|Deck Set|Start Deck|Evolution Energy|Violet Energies/;
+let eras=[];const openEras=new Set;
+function drawHome(){
+  const g=new Map;for(const s of sets)if(s.ja===(lang==='ja'))g.set(era(s),[...(g.get(era(s))||[]),s]);
+  eras=[...g].sort((a,b)=>(a[0]===ERA.Other)-(b[0]===ERA.Other));
+  $('eras').innerHTML=eras.map(([n,l],i)=>{const y=l.map(s=>+s.date.slice(0,4)),a=Math.min(...y),z=Math.max(...y);return `<div class="era"><h3><button type="button" data-era="${i}" aria-expanded="false" aria-controls="era${i}"><span><b>${esc(n)}</b><small>${l.length} sets, ${a===z?a:a+' to '+z}</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><div id="era${i}" hidden></div></div>`}).join('');
+  eras.forEach((e,i)=>{if(openEras.has(e[0]))fold(i,true)});
+}
+function fold(i,on){
+  const [n,l]=eras[i],d=$('era'+i),b=d.previousElementSibling.firstChild,box=l=>`<ul class="box">${l.map((s,i)=>divider(s,i)).join('')}</ul>`;
+  b.setAttribute('aria-expanded',on);d.parentNode.classList.toggle('on',on);d.hidden=!on;on?openEras.add(n):openEras.delete(n);if(!on)return;
+  const x=n===ERA.Other?[]:l.filter(s=>EXTRA.test(s.name));
+  if(!d.firstChild)d.innerHTML=box(l.filter(s=>!x.includes(s)))+(x.length?`<h4>Promos and starter decks</h4>${box(x)}`:'');refresh();
 }
 function route(){
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
@@ -458,7 +486,7 @@ function find(keep){
   seg('mode',[['n','Plain'],['r','Reverse holo'],['h','Holo']],add1);seg('ver',[['','Any'],['n','Plain'],['r','Reverse'],['h','Holo']],ver);
   if(!cards){$('list').textContent='';if(failed)$('status').textContent='The card list didn’t load. Check your connection and reopen the page.';return}
   const words=norm($('q').value).split(' ').filter(Boolean),text=words.join(' '),all=mine?cards.filter(c=>(saved[c.set.id]||busy[c.set.id]||wait4[c.set.id])&&owned(c)):null;if(only&&!all?.some(c=>c.set.id===only))only='';
-  const setHits=findSets(words,text);$('sethits').hidden=!setHits.length;$('sethits').innerHTML=setHits.map(divider).join('');
+  const setHits=findSets(words,text);$('sethits').hidden=!setHits.length;$('sethits').innerHTML=setHits.map((s,i)=>divider(s,i)).join('');
   const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)):cur?(byId.get(cur.id)||[]).filter(c=>!have||(owned(c)>0)===(have==='y')):cards.filter(c=>c.set.ja===(lang==='ja')),found=[];
   if(mine){lastOwners=owners();const have=new Set(all.map(c=>c.set));$('insets').innerHTML='<option value="">Any set</option>'+sets.filter(s=>have.has(s)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('insets').value=only;$('filter').hidden=!all.length}
   for(const c of pool){
@@ -540,7 +568,8 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
   sort=sort===k?'':k;find();scrollTo(0,0);
 });
 $('byrare').addEventListener('click',()=>{sort=sort==='rarity'?'':'rarity';find();scrollTo(0,0)}); // rarest first
-$('back').addEventListener('click',()=>go(''));$('older').addEventListener('click',drawOlder);
+$('back').addEventListener('click',()=>go(''));$('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)fold(+b.dataset.era,b.getAttribute('aria-expanded')==='false')});
+$('allmine').addEventListener('click',()=>{allMine=!allMine;refresh()});$('hiscan').addEventListener('click',()=>$('dockscan').click());
 $('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.ja?'ja':'en');go('search');$('q').value=v;find()});
 $('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id)?pins.filter(x=>x!==cur.id):[...pins,cur.id];keepPins()});
 $('findset').addEventListener('click',()=>{ask('search');$('q').placeholder='Set name or code'});
