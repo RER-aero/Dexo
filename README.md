@@ -1,6 +1,6 @@
 # Pokémon card finder
 
-A phone-first app for tracking a Pokémon card collection. Browse any English set and Japanese sets from 2023 on, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, find a set by name, sort any set by name, number or rarity, and search your stock by name, set, number, type or version.
+A phone-first app for tracking a Pokémon card collection. Browse any English set and Japanese sets from 2023 on, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, fill a Pokédex by region with any card of each Pokémon, find a set by name, sort any set by name, number or rarity, and search your stock by name, set, number, type or version.
 
 It is plain HTML, CSS and JavaScript with no build step. All the app code is in `index.html`.
 
@@ -15,6 +15,7 @@ Then open http://localhost:8000.
 - `index.html`: the whole app
 - `sets.json`, `cards-new.json`, `cards-old.json`: the card list (14 newest sets, then the rest)
 - `sets-ja.json`, `cards-ja.json`, `scan-cards-ja.json`, `scan-cards-ja.bin`, `scan-art-ja.bin`: the same for Japanese cards. `tools/japanese` holds the scripts that made them
+- `dex.json`: the names of all 1,025 Pokémon in National Pokédex order
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card, used for scanning
 - `privacy.html`: what the app does with your data

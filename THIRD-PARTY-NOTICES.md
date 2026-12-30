@@ -18,7 +18,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## PokeAPI
 
-Used to look up the English names of the Pokémon on Japanese cards (https://github.com/PokeAPI/pokeapi, BSD 3-Clause, copyright PokeAPI contributors).
+Used for the Pokédex list and to look up the English names of the Pokémon on Japanese cards (https://github.com/PokeAPI/pokeapi, BSD 3-Clause, copyright PokeAPI contributors).
 
 ## Pokémon TCG Data
 

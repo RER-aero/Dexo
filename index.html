@@ -56,6 +56,12 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 #types button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--deep);font-weight:600}
 #types [aria-pressed=true]{background:var(--sun);color:var(--ink)}
 
+#dexhome{padding-bottom:22px}
+#dtitle{font:400 clamp(28px,7vw,42px)/1 var(--fat);padding-top:12px}#dstat{margin:8px 0 14px}#dex .bar{background:var(--deep);max-width:520px}
+#dlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;list-style:none;margin:18px 0 0;padding:0}
+@media(min-width:680px){#dlist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+#dlist li{position:relative;content-visibility:auto;contain-intrinsic-size:auto 190px;padding:6px 5px 0 0;margin:-6px -5px 0 0}#dlist .need .pc{opacity:.45;filter:grayscale(1)}#dlist .has{top:0;right:0}
+#dlist p{margin:5px 2px 0;font-size:13px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}#dlist p span{display:block;font-weight:500;color:#c9d0e6}
 /* Binder page: three pockets across on a phone */
 #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;list-style:none;margin:0;padding:0}
 @media(min-width:600px){#list{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}}
@@ -205,7 +211,8 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
+<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
+<section id="dex" hidden><h2 id="dtitle"></h2><p id="dstat" role="status"></p><span class="bar"><i id="dfill"></i></span><div class="pick"><div class="seg" id="dhave" role="group" aria-label="Show"></div></div><ul id="dlist"></ul></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
@@ -309,10 +316,10 @@ function paintStock(){
     drawMine();const fresh=state==='ready'&&!all;$('hello').hidden=!fresh;$('minebtn').hidden=fresh;
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');r=b.querySelector('.bar'),got=per[s.id]||0;e.textContent=got?`${got} of ${s.count}`:`${s.count} cards`;r.hidden=!got;r.firstChild.style.width=got/s.count*100+'%'});
-    if(cur)paintSet();
+    if(cur)paintSet();if(reg||!$('home').hidden){const m=caught();if(reg)drawDex(m);else paintDexes(m)}
   }
   paintCols();
-  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col)li.className=n?'':'miss';else if(cur&&state==='ready')li.className=n?'':'need';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
+  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col&&!col.mon)li.className=n?'':'miss';else if((cur||col)&&state==='ready')li.className=n?'':'need';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
   if($('card').open)document.querySelectorAll('.vers li[data-v]').forEach(li=>{const n=own(hits[at],li.dataset.v);li.querySelector('output').textContent=n;const [a,b]=li.querySelectorAll('button');a.disabled=state!=='ready'||!n;b.disabled=state!=='ready'});
   else if(mine&&cards&&owners()!==lastOwners)find(true);
 }
@@ -326,13 +333,13 @@ function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSO
 const ref2=c=>c.set.id+'/'+c.id;
 const fits=(by,c)=>!c.set.ja&&(by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ')); // English cards only; Japanese ones can be put in by hand
 const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
-function members(k){let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
+function members(k){if(k.mon)return (byMon.get(k.mon)||[]).filter(c=>c.set.ja===(lang==='ja')||owned(c));let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
 function toggle(k,c){
   const r=ref2(c),auto=k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023');
   if(isIn(k,c)){k.add=k.add.filter(x=>x!==r);if(auto)k.drop.push(r)}else{k.drop=k.drop.filter(x=>x!==r);if(!auto)k.add.push(r)}
   keepCols();
 }
-function drawCols(){$('nocol').hidden=cols.length>0;if(cols.length)$('setline').before($('own'));else $('eras').after($('own')); // nothing made yet: keep out of the way, under the sets
+function drawCols(){$('nocol').hidden=cols.length>0;if(cols.length)$('dexhome').before($('own'));else $('eras').after($('own')); // nothing made yet: keep out of the way, under the sets
   $('kit').innerHTML=cols.map(k=>`<li><button type="button" data-go="col-${k.id}"><span class="l"><b>${esc(k.name)}</b><small></small></span><span class="bar"><i style="width:0"></i></span></button></li>`).join('')}
 const tally=k=>{const m=members(k);let n=0;for(const c of m)if(owned(c))n++;return [n,m.length]};
 function paintCols(){
@@ -405,7 +412,7 @@ const printed=c=>/^tot/.test(c.set.id)&&original(c)?printed(original(c)):/^\d+$/
 // Japanese cards are sets of their own, listed after the English ones. One switch says which language the home screen, the search and the scanner use
 let lang='en';try{if(localStorage.getItem('card-lang')==='ja')lang='ja'}catch(e){}
 const short=s=>s.ja?s.name.replace(' (Japanese)',''):s.name;
-function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||document.body.classList.contains('home')}
+function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||!!reg||document.body.classList.contains('home')}
 function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem('card-lang',l)}catch(e){}drawHome();drawLang();refresh()}
 for(const i of['lang1','lang2'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.k);if(!$('cards').hidden)find()});
 // Rarity marks, drawn here to match what is printed next to the card's number: shapes on English cards, letters on Japanese ones
@@ -464,16 +471,16 @@ function fold(i,on){
 }
 function route(){
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
-  const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
-  if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';sort='';if(!list||s||k||mine||was)$('q').value=''}
-  cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
-  drawLang();$('byrare').hidden=!list;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
+  const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||h.startsWith('mon-')&&monCol(+h.slice(4))||null,g=h.startsWith('dex-')&&REGIONS.find(x=>x.id===h.slice(4))||null,wasg=reg,list=!!s||!!k||!!g||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
+  reg=g;if(s!==cur||!list||was!==mine||wasc!==k||wasg!==g){type='';ver='';only='';have='';sort='';if(!list||s||k||g||wasg||mine||was)$('q').value=''}
+  cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k&&!k.mon?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
+  drawLang();$('byrare').hidden=!list||!!g;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list||!!g;$('dex').hidden=!g;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
-  $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
-  if(list){find();scrollTo(0,0)}else{for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
+  $('q').placeholder=g?'Pokémon or its number':k?.mon?'Set or number':mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
+  if(g){for(const i of['byname','dockstock','stockbtn'])$(i).setAttribute('aria-current','false');dexDrawn='';if(dexFrom!==g.id){dhave='';dexY=0}drawDex();scrollTo(0,dexY);dexFrom=g.id;refresh()}else if(list){find();scrollTo(0,0)}else{dexFrom='';for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
 }
 let homeY=0;
-function go(h){if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
+function go(h){if(reg)dexY=scrollY;if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
 
 // Plain numbers first in order, then the lettered ones (GG01, SWSH091)
 const byNum=(a,b)=>/\D/.test(a.n)-/\D/.test(b.n)||a.n.replace(/\d.*/,'').localeCompare(b.n.replace(/\d.*/,''))||(a.n.match(/\d+/)||[0])[0]-(b.n.match(/\d+/)||[0])[0]||a.n.localeCompare(b.n);
@@ -482,8 +489,41 @@ function findSets(words,text){
   if(text.length<2||inList()||adding)return [];
   return sets.map(s=>{const k=' '+s.key+' '+s.lc;return [words.every(w=>k.includes(' '+w))?(s.key===text||s.lc===text?3:s.key.startsWith(text)?2:1):words.every(w=>(' '+norm(s.series)).includes(' '+w))?.5:0,s]}).map(([n,s])=>[n&&n+(s.ja===(lang==='ja')?.1:0),s]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
 }
+// Pokédex: one spot for each Pokémon, filled by any card of it in any language. Card names carry owners and forms ("Team Rocket's Mewtwo", "Alolan Raichu-GX"), so look for species names inside them
+let dex=[],dexKey=new Map,reg=null,dhave='',dexY=0,dexFrom='',dexDrawn='',dexOpen=false;const byMon=new Map,monCols=new Map;
+const REGIONS=[['all','Complete Pokédex',1,1025],['kanto','Kanto',1,151],['johto','Johto',152,251],['hoenn','Hoenn',252,386],['sinnoh','Sinnoh',387,493],['unova','Unova',494,649],['kalos','Kalos',650,721],['alola','Alola',722,809],['galar','Galar',810,898],['hisui','Hisui',899,905],['paldea','Paldea',906,1025]].map(([id,name,a,z],i)=>({id,name,a,z,col:[TABS[i%TABS.length],INK]}));
+const monKey=t=>t.normalize('NFD').replace(/[\u0300-\u036f’']/g,'').toLowerCase().replace(/([♀♂])/g,' $1').replace(/[^a-z0-9♀♂]+/g,' ').trim();
+function monsIn(name){
+  const w=monKey(name).split(' '),out=[];
+  for(let i=0;i<w.length;)for(let n=3;;n--){const k=n&&dexKey.get(w.slice(i,i+n).join(' '));if(k){if(!out.includes(k))out.push(k);i+=n;break}if(!n){i++;break}}
+  return out;
+}
+const monCol=n=>{if(!dex[n-1])return null;if(!monCols.has(n))monCols.set(n,{id:'mon'+n,mon:n,name:dex[n-1],add:[],drop:[],by:{}});return monCols.get(n)};
+const face1=n=>{const l=byMon.get(n)||[],k=monKey(dex[n-1]);return l.find(c=>!c.set.ja&&c.img&&monKey(c.name)===k&&/^(Common|Uncommon|Rare|Rare Holo)$/.test(c.rarity))||l.find(c=>!c.set.ja&&c.img)||l[0]};
+function caught(){ // Pokémon number: [the rarest card you have of it, how many]
+  const m=new Map;
+  for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[])if(c.mons.length){const n=owned(c);if(n)for(const k of c.mons){const h=m.get(k);if(!h)m.set(k,[c,n]);else{h[1]+=n;if((RARE[rare(c)]?.[0]||0)>(RARE[rare(h[0])]?.[0]||0))h[0]=c}}}
+  return m;
+}
+const inReg=(m,r)=>{let n=0;for(const k of m.keys())if(k>=r.a&&k<=r.z)n++;return n};
+function paintDexes(m){
+  const n=m.size;$('dexsum').textContent=n?`${n.toLocaleString()} of ${dex.length.toLocaleString()} Pokémon`:'Fill it with any card of each Pokémon';
+  if(!dexOpen)return;
+  if(!$('dexes').firstChild)$('dexes').innerHTML=REGIONS.map((r,i)=>`<li><button type="button" data-go="dex-${r.id}" style="${paint(r.col)};--x:${[6,36.5,67][i%3]}%"><span class="tab">${r.a} to ${r.z}</span><b>${r.name}</b><small><span class="n"></span></small><span class="bar" hidden><i></i></span></button></li>`).join('');
+  REGIONS.forEach((r,i)=>{const b=$('dexes').children[i].firstChild,t=r.z-r.a+1,g=inReg(m,r),e=b.querySelector('.bar');b.querySelector('.n').textContent=g?`${g.toLocaleString()} of ${t.toLocaleString()}`:`${t.toLocaleString()} Pokémon`;e.hidden=!g;e.firstChild.style.width=g/t*100+'%'});
+}
+function drawDex(m=caught()){
+  const words=monKey($('q').value).split(' ').filter(Boolean),t=reg.z-reg.a+1,g=inReg(m,reg);
+  $('dtitle').textContent=reg.name;$('dfill').style.width=g/t*100+'%';
+  const l=[];for(let n=reg.a;n<=reg.z;n++){const k=' '+monKey(dex[n-1]);if((!dhave||m.has(n)===(dhave==='y'))&&words.every(w=>/^\d+$/.test(w)?+w===n:k.includes(' '+w)))l.push(n)}
+  $('dstat').textContent=state==='loading'||!whole?'Loading…':words.length?l.length?`${l.length} Pokémon`:'No Pokémon match here.':dhave==='y'&&!g?'None yet. Any card of a Pokémon fills its spot.':dhave==='n'?g===t?'Nothing missing. You have them all!':`${(t-g).toLocaleString()} missing`:g===t?`Complete! You have all ${t.toLocaleString()}`:g?`You have ${g.toLocaleString()} of ${t.toLocaleString()}`:`${t.toLocaleString()} Pokémon, none yet`;
+  seg('dhave',[['','All'],['y','Have'],['n','Missing']],dhave);
+  const key=reg.id+cards?.length+l.map(n=>n+':'+(m.has(n)?ref2(m.get(n)[0])+m.get(n)[1]:'')).join();if(key===dexDrawn)return;dexDrawn=key;
+  $('dlist').innerHTML=l.map(n=>{const h=m.get(n),c=h?h[0]:face1(n);return `<li class="${h?'':'need'}"><button type="button" class="pc${artOK&&c?' pic':''}" data-mon="${n}" aria-label="${esc(dex[n-1])}, number ${n}, ${h?h[1]+' owned':'missing'}" style="${c?tint(c):paint(COL.Colorless)}"><b>${esc(dex[n-1])}</b><span><i class="long">${n}</i></span>${artOK&&c?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}</button>${h?`<span class="has">${h[1]}</span>`:''}<p><span>${String(n).padStart(4,'0')}</span>${esc(dex[n-1])}</p></li>`}).join('');
+}
 const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there the bottom buttons arrange the list
 function find(keep){
+  if(reg){drawDex();return}
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
   for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',inList()&&sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
   $('byrare').setAttribute('aria-current',sort==='rarity');
@@ -551,12 +591,13 @@ async function get(f,size){
 async function start(kept){
   const first=get('cards-new.json',238240),later=get('cards-old.json'),last=get('cards-ja.json');first.catch(()=>{});later.catch(()=>{});last.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
-    const [en,ja]=await Promise.all([get('sets.json'),get('sets-ja.json')]),jaFrom=en.length;
+    const [en,ja,mons]=await Promise.all([get('sets.json'),get('sets-ja.json'),get('dex.json').catch(()=>[])]),jaFrom=en.length;
     sets=[...en,...ja].map((x,i)=>({ja:i>=jaFrom,src:x[7],id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]==='Base'?'Base Set':x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
+    dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
     drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
     const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
-    const take=(l,from)=>{const a=pack(l,from);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
+    const take=(l,from)=>{const a=pack(l,from);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);c.mons=c.k==='P'?monsIn(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);take(await last,jaFrom);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
@@ -574,7 +615,9 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
   sort=sort===k?'':k;find();scrollTo(0,0);
 });
 $('byrare').addEventListener('click',()=>{sort=sort==='rarity'?'':'rarity';find();scrollTo(0,0)}); // rarest first
-$('back').addEventListener('click',()=>go(''));$('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)fold(+b.dataset.era,b.getAttribute('aria-expanded')==='false')});
+$('back').addEventListener('click',()=>go(col?.mon&&dexFrom?'dex-'+dexFrom:''));$('dexrow').addEventListener('click',()=>{dexOpen=!dexOpen;$('dexrow').setAttribute('aria-expanded',dexOpen);$('dexes').hidden=!dexOpen;$('dexrow').closest('.era').classList.toggle('on',dexOpen);refresh()});
+$('dhave').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dhave=b.dataset.k;drawDex()}});$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(b)go('mon-'+b.dataset.mon)});
+$('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)fold(+b.dataset.era,b.getAttribute('aria-expanded')==='false')});
 $('allmine').addEventListener('click',()=>{allMine=!allMine;refresh()});$('hiscan').addEventListener('click',()=>$('dockscan').click());
 $('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.ja?'ja':'en');go('search');$('q').value=v;find()});
 $('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id)?pins.filter(x=>x!==cur.id):[...pins,cur.id];keepPins()});
@@ -607,7 +650,7 @@ $('make').addEventListener('click',e=>{
 $('make').addEventListener('input',e=>{if(e.target.id==='mq'&&['name','artist'].includes(making.k))drawSug()});
 $('make').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();(making.k==='edit'?$('msave'):making.k==='own'?$('mgo'):$('mq')).click();if(making.k==='name'||making.k==='artist')$('mq').blur()}});
 $('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'cols' in b.dataset){openPickCol(hits[at]);return}if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':col?'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':reg?'dex-'+reg.id:col?col.mon?'mon-'+col.mon:'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
 const io=new IntersectionObserver(e=>e[0].isIntersecting&&more(),{rootMargin:'900px'});io.observe($('end'));
 $('list').addEventListener('focusin',()=>shown<hits.length&&$('list').lastElementChild.contains(document.activeElement)&&more());
 // Scanner: every tap grabs a frame at once; matching runs in the background, in order
