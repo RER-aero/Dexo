@@ -177,9 +177,9 @@ footer{font-size:14px;padding-block:40px 28px;color:#c9d0e6}
 @media(max-width:679px){
  body.home #bar{display:none}
  body{padding-bottom:84px}
- #dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:1.1fr .9fr 1fr 1.1fr;gap:7px;padding:12px 12px 14px;background:var(--deep)}
+ #dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;padding:12px 12px 14px;background:var(--deep)}
  #dock button{min-height:58px;padding:0;border-radius:29px;font-size:16px;font-weight:700}
- body:not(.home) #dock{grid-template-columns:1fr 1.02fr 1.2fr 1.05fr 1.3fr;gap:5px;padding-inline:8px}body:not(.home) #dock button{font-size:clamp(13px,3.75vw,15px)}
+ #dock.sorts{grid-template-columns:1fr 1.02fr 1.2fr 1.05fr 1.3fr;gap:5px;padding-inline:8px}#dock.sorts button{font-size:clamp(13px,3.75vw,15px)}
  #stockbtn,#scanbtn{display:none}#toast{bottom:96px}body.typing #toast{bottom:16px}
  #dock .go{padding:0}#dock .alt{background:#fff;color:var(--ink)}
  body.typing #dock{display:none}
@@ -461,7 +461,7 @@ function route(){
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||null,list=!!s||!!k||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
   if(s!==cur||!list||was!==mine||wasc!==k){type='';ver='';only='';have='';sort='';if(!list||s||k||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
-  drawLang();$('byrare').hidden=!list;$('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
+  drawLang();$('byrare').hidden=!list;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
   if(list){find();scrollTo(0,0)}else{for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
@@ -479,7 +479,7 @@ function findSets(words,text){
 const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there the bottom buttons arrange the list
 function find(keep){
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
-  for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
+  for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',inList()&&sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
   $('byrare').setAttribute('aria-current',sort==='rarity');
   for(const i of['dockstock','stockbtn'])$(i).setAttribute('aria-current',mine?'page':(cur||col)&&have==='y'?'true':'false');
   if(col||cur)seg('have',[['','All'],['y','Have'],['n','Missing']],have);if(col)$('addto').hidden=!!col.by;
@@ -562,7 +562,7 @@ $('q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;clearTimeout(wait);if(!document.body.classList.contains('home'))find();if(cur&&hits.length===1&&/\d/.test($('q').value)&&add(hits[0])){$('q').value='';find()}else $('q').blur()});
 $('q').addEventListener('focus',()=>document.body.classList.add('typing'));
 $('q').addEventListener('blur',()=>{document.body.classList.remove('typing');$('q').inputMode='search'});
-// On the home and search pages Name and Number open the search box. In a list they sort it, and a second tap puts it back
+// On the home and search pages the first button says Search and opens the search box. In a list Name and Number sort it, and a second tap puts it back
 for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(i).addEventListener('click',()=>{
   if(!inList())return ask(m);
   sort=sort===k?'':k;find();scrollTo(0,0);
