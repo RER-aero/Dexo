@@ -1,6 +1,6 @@
 # Pokémon card finder
 
-A phone-first app for tracking a Pokémon card collection. Browse any English set, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, find a set by name, sort any set by name or number, and search your stock by name, set, number, type or version.
+A phone-first app for tracking a Pokémon card collection. Browse any English set and Japanese sets from 2023 on, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, find a set by name, sort any set by name or number, and search your stock by name, set, number, type or version.
 
 It is plain HTML, CSS and JavaScript with no build step. All the app code is in `index.html`.
 
@@ -14,6 +14,7 @@ Then open http://localhost:8000.
 
 - `index.html`: the whole app
 - `sets.json`, `cards-new.json`, `cards-old.json`: the card list (14 newest sets, then the rest)
+- `sets-ja.json`, `cards-ja.json`, `scan-cards-ja.json`, `scan-cards-ja.bin`, `scan-art-ja.bin`: the same for Japanese cards. `tools/japanese` holds the scripts that made them
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card, used for scanning
 - `privacy.html`: what the app does with your data
@@ -28,7 +29,7 @@ Optional. `CLIENT_ID` in `index.html` belongs to this site's address, so a copy 
 
 1. Create a project and turn on the Google Drive API.
 2. Set up the consent screen as External with only the `drive.file` scope, then publish it. Left in testing, only listed test users can connect.
-3. Create an OAuth client of type Web application, with the app's exact address as an authorised redirect URI, including the final slash: `https://rer-aero.github.io/dexo/`
+3. Create an OAuth client of type Web application, with the app's exact address as an authorised redirect URI, including the final slash: `https://rer-aero.github.io/Dexo/`
 
 The client ID isn't a secret. The app doesn't need the client secret, so never put that here.
 

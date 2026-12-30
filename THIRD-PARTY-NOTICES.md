@@ -16,6 +16,10 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## PokeAPI
+
+Used to look up the English names of the Pokémon on Japanese cards (https://github.com/PokeAPI/pokeapi, BSD 3-Clause, copyright PokeAPI contributors).
+
 ## Pokémon TCG Data
 
 Used for the names, types, attacks and rarities of sets up to Delta Reign (November 2026). Newer sets don't use it (https://github.com/PokemonTCG/pokemon-tcg-data). Its repository does not state a licence.

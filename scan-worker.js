@@ -161,12 +161,12 @@ function pack(p) { // turns a reference picture into its stored bytes: [whole ca
 const rgb = d => { const p = new Float32Array(CW * CH * 3); for (let i = 0, o = 0; i < d.length; i += 4) { p[o++] = d[i]; p[o++] = d[i + 1]; p[o++] = d[i + 2]; } return p; };
 
 if (typeof self !== 'undefined' && self.postMessage) {
-  let ready;
+  let ready, lang = '';   // '-ja' for the Japanese cards
   onmessage = async e => {
-    const m = e.data;
+    const m = e.data; if (m.lang === 'ja') lang = '-ja';
     try {
       ready ??= (async () => {
-        const [a, b, c] = await Promise.all(['scan-cards.json', 'scan-cards.bin', 'scan-art.bin'].map(f => fetch(f)));
+        const [a, b, c] = await Promise.all(['scan-cards#.json', 'scan-cards#.bin', 'scan-art#.bin'].map(f => fetch(f.replace('#', lang))));
         if (!a.ok || !b.ok || !c.ok) throw Error('missing');
         ids = await a.json(); unpack(new Uint8Array(await b.arrayBuffer()), new Uint8Array(await c.arrayBuffer()));   // ids: [setId, first, cardNumbers]
       })();

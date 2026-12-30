@@ -1,7 +1,7 @@
 // Keeps the app and card list on the device so it opens instantly and offline.
 // Change VERSION whenever any file below changes, or phones keep the old copy.
-const VERSION = 'dexo-22';
-const FILES = ['./', 'sets.json', 'cards-new.json', 'cards-old.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'pumpkin.png',
+const VERSION = 'dexo-23';
+const FILES = ['./', 'sets.json', 'sets-ja.json', 'cards-new.json', 'cards-old.json', 'cards-ja.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'pumpkin.png',
   'scan-worker.js', 'scan-cards.json', 'scan-cards.bin', 'scan-art.bin'];
 
 self.addEventListener('install', e => e.waitUntil(
@@ -16,5 +16,11 @@ self.addEventListener('message', e => { if (e.data === 'update') self.skipWaitin
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(VERSION).then(c => c.match(e.request, {ignoreSearch: true})).then(r => r || fetch(e.request)));
+  e.respondWith(caches.open(VERSION).then(async c => {
+    const had = await c.match(e.request, {ignoreSearch: true}); if (had) return had;
+    const r = await fetch(e.request);
+    // the Japanese scanner is only downloaded, and then kept, by people who scan Japanese cards
+    if (r.ok && /\/scan-\w+-ja\.\w+$/.test(new URL(e.request.url).pathname)) e.waitUntil(c.put(e.request, r.clone()));
+    return r;
+  }));
 });
