@@ -137,6 +137,12 @@ dialog{overscroll-behavior:contain}
 #guide{position:absolute;left:50%;top:calc(50% + 30px);transform:translate(-50%,-50%);height:min(80%,calc(100% - 96px));aspect-ratio:250/349;max-width:84%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px #0d122680}
 #guide.snap{animation:snap .16s}@keyframes snap{from{background:#fff}}
 #say{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:5px 14px;border-radius:18px;background:#151c36e6;text-align:center;font-weight:700;font-size:15px}#say:empty{display:none}
+#vars{position:absolute;z-index:1;left:50%;bottom:46px;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100% - 20px);padding:8px 6px 6px;border-radius:22px;background:#151c36e6;overflow-x:auto;scrollbar-width:none;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.8)}}
+#vars button{flex:none;width:76px;padding:0;background:none;color:#fff;font:700 12px/1.2 Figtree,sans-serif;text-align:center}
+#vars i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 4px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--ink);font:800 15px/1 Figtree,sans-serif;box-shadow:0 0 0 2px #fff}
+#vars i.whole{background-size:74%}#vars i.art{background-size:172%;background-position:50% 19%}
+#vars [aria-pressed=true] i{box-shadow:0 0 0 2px #151c36,0 0 0 6px var(--sun)}#vars [aria-pressed=true]{color:var(--sun)}
 .shead{position:absolute;z-index:1;inset:0 0 auto;display:flex;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px}
 .shead button{flex:none;width:48px;height:48px;border-radius:50%;background:#151c36e6;display:grid;place-items:center;padding:0}
 #scanset{flex:1;height:48px;border:0;border-radius:24px;background:#151c36e6;color:#fff;font:600 16px Figtree,sans-serif;padding:0 14px;text-overflow:ellipsis}
@@ -206,7 +212,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="byrare" type="button" hidden>Rarity</button><button class="alt" id="dockstock" type="button">My stock</button></div>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <dialog id="scan" aria-label="Scan cards">
-<div class="eye"><video id="cam" playsinline muted autoplay></video><div id="guide"></div><p id="say" role="status"></p></div>
+<div class="eye"><video id="cam" playsinline muted autoplay></video><div id="guide"></div><div id="vars" role="group" aria-label="Does it have a stamp?" hidden></div><p id="say" role="status"></p></div>
 <div class="shead"><button type="button" id="scanoff" aria-label="Close scanner"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button><select id="scanset" aria-label="Which set are these cards from"></select></div>
 <div class="sfoot"><ul id="shots" aria-label="Scanned cards"></ul>
 <div class="seg" id="smode" role="group" aria-label="Count cards as"></div>
@@ -661,13 +667,41 @@ function settle(s,m){
   const sure=top&&top[2]>=.6&&(!next||top[2]-next[2]>=.015)&&(!all||top[2]>=all[2]-.02);
   s.hits=[...new Set(s.hits.flatMap((c,i)=>i<2?[c,...reprints(c),...(original(c)?[original(c)]:[])]:[c]))];
   const c=s.hits[0],double=c&&reprints(c).some(x=>x.set.id===c.set.id); // trainer kits repeat a card under several numbers, so ask which
+  s.twin=!!(sure&&double);
   if(sure&&!double&&c&&state==='ready'){
     const v=version(c,shine(m.foil),m.look,s.lit);
     if(v)answer(s,c,v);else{s.state='ask';s.guess=c;navigator.vibrate?.([30,50,30]);say(`${c.name}: check which version`)}
   }
-  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
-  drawShot(s);
+  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.twin?`${c.name}: tap the number it has`:s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
+  drawShot(s);drawVars(s);
 }
+// Prints that only differ by a small stamp look the same to the scanner, so the last card's possible stamps wait as big round buttons over the camera
+let varOf=null,varAt=0,varList=[];const faces=new Map;
+function face(k,id){ // a round picture of the Pokémon on the stamp, cut from one of its cards
+  if(!faces.has(k)){const ok=c=>c.k==='P'&&c.img&&!c.set.ja,l=cards.filter(c=>ok(c)&&c.key===k);const c=(id&&(byId.get(id)||[]).find(c=>ok(c)&&c.key.includes(k)))||l.find(c=>/^(Common|Uncommon|Rare|Rare Holo)$/.test(c.rarity))||l[0]||cards.find(c=>ok(c)&&c.key.includes(k));if(!c)return '';faces.set(k,`https://assets.tcgdex.net/${where(c)}/low.webp`)}
+  return faces.get(k);
+}
+function stampOf(c,v){ // [round picture, how it sits, words]
+  if(v){const k=v.slice(2);return k==='pikachu'?['pikachu.png','whole','Pikachu']:[face(k),'art',k[0].toUpperCase()+k.slice(1)]}
+  const id=c.set.id,y=c.set.date.slice(2,4);
+  if(/^tot/.test(id))return ['pumpkin.png','whole',`Trick or Trade ’${y}`];
+  if(/^tk/.test(id)){const n=c.set.name.replace(/.*Trainer Kit (2 )?/,'');return n==='Pikachu Libre'?['pikachu.png','whole',`${n} ${c.n}`]:[face(norm(n),id),'art',`${n} ${c.n}`]}
+  return ['','',`McDonald’s ’${y}`];
+}
+function drawVars(s){
+  const known=s&&(s.card||s.guess||(s.twin&&s.hits[0]));varList=[];
+  if(known){const base=original(known)||known,all=[...(copies(base.set.id)&&reprints(base).length?[base]:[]),...reprints(base)].filter(c=>!s.pack||c.set.id===s.pack);
+    varList=[...all.map(c=>[c,'']),...(s.pack?[]:base.stamps.map(v=>[base,v]))]}
+  if(varOf!==s)varAt=performance.now();varOf=s;const box=$('vars'),x=box.scrollLeft;box.hidden=!varList.length;
+  box.innerHTML=varList.map(([c,v],i)=>{const [src,how,t]=stampOf(c,v),on=c===s.card&&(v?s.v===v:!s.v.startsWith('x:'));return `<button type="button" data-i="${i}" aria-pressed="${on}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=x;
+}
+$('vars').addEventListener('click',e=>{
+  const b=e.target.closest('button'),s=varOf;if(!b||!s||performance.now()-varAt<350)return; // a new card just took this one's place: that tap was meant for the last
+  const [c,v]=varList[b.dataset.i];
+  if(b.getAttribute('aria-pressed')==='true'){if(!s.first)return;answer(s,...s.first)} // a second tap puts the regular card back
+  else{if(s.card&&!s.first)s.first=[s.card,s.v];answer(s,c,v||(s.v&&c.v.includes(s.v)?s.v:''));say(`${c.name}, ${stampOf(c,v)[2]}`)}
+  drawShot(s);drawVars(s);
+});
 function answer(s,c,v){ // counts the card, taking back an earlier answer for the same photo
   if(s.card)put(s.card,s.v,own(s.card,s.v)-1);
   s.card=c;s.v=v||pick(c)||c.v[0];s.state='done';put(c,s.v,own(c,s.v)+1);
@@ -737,11 +771,12 @@ $('fix').addEventListener('click',e=>{
   if(b.dataset.c){answer(s,s.hits[b.dataset.c]);drawShot(s)}
   else if(b.dataset.v){answer(s,s.card||s.guess,b.dataset.v);drawShot(s)}
   else{if(s.card)put(s.card,s.v,own(s.card,s.v)-1);shots=shots.filter(x=>x!==s);s.li.remove();s.state='gone';if(shots[0])drawShot(shots[0]);else{$('look').disabled=true;$('look').className='';$('look').textContent='Check'}}
+  if(varOf===s){s.first=null;drawVars(s.state==='gone'?null:s)}
   if(asked||s.state==='gone')asked?nextFix():$('fix').close();else openFix(s);
 });
 for(const i of['dockscan','scanbtn'])$(i).addEventListener('click',openScan);
 $('scanoff').addEventListener('click',()=>$('scan').close());
-$('scan').addEventListener('close',()=>{camOff();if(shots[0])drawShot(shots[0]);if(!$('cards').hidden)find(true);refresh()});
+$('scan').addEventListener('close',()=>{camOff();drawVars(null);if(shots[0])drawShot(shots[0]);if(!$('cards').hidden)find(true);refresh()});
 $('shoot').addEventListener('pointerdown',e=>{e.preventDefault();if(!$('shoot').disabled)shoot()});
 $('shoot').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();shoot()}});
 $('look').addEventListener('click',nextFix);
