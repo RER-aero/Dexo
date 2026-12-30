@@ -1,6 +1,6 @@
 // Keeps the app and card list on the device so it opens instantly and offline.
 // Change VERSION whenever any file below changes, or phones keep the old copy.
-const VERSION = 'dexo-30';
+const VERSION = 'dexo-31';
 const FILES = ['./', 'sets.json', 'sets-ja.json', 'cards-new.json', 'cards-old.json', 'cards-ja.json', 'dex.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'pumpkin.png', 'pikachu.png',
   'scan-worker.js', 'scan-cards.json', 'scan-cards.bin', 'scan-art.bin'];
 

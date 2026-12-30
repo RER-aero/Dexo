@@ -54,6 +54,8 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 #status{margin:8px 0 0}
 #types{display:flex;gap:8px;overflow-x:auto;padding:16px;margin-inline:-16px;scrollbar-width:none}
 #types button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--deep);font-weight:600}
+#types .ty{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;padding:0;background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1.500px #ffffff4d}#types .ty svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}#types .ty .f{fill:currentColor;stroke-width:1}
+#types .ty[aria-pressed=true]{padding:0 16px 0 12px;background:var(--c);color:var(--t);box-shadow:0 0 0 3px var(--blue),0 0 0 6px var(--sun)}
 #types [aria-pressed=true]{background:var(--sun);color:var(--ink)}
 
 #dexhome{padding-bottom:22px}
@@ -159,11 +161,13 @@ dialog{overscroll-behavior:contain}
 #shots .done,#shots .ask{opacity:1}
 #shots .done{box-shadow:0 0 0 2px #7ad3a8}#shots .ask{box-shadow:0 0 0 3px var(--sun)}
 #shots span{position:absolute;inset:auto 0 0;font-size:12px;line-height:20px;font-weight:700;background:#151c36d9;text-align:center;white-space:nowrap;overflow:hidden}
+#shots em{position:absolute;top:0;left:0;min-width:20px;padding:0 5px;border-radius:0 0 7px 0;background:#151c36e6;color:#fff;font:700 12px/20px Figtree,sans-serif}#shots em.new{background:var(--sun);color:var(--ink)}#say em{margin-left:8px;padding:1px 9px;border-radius:12px;background:#ffffff2b;font-style:normal}#say em.new{background:var(--sun);color:var(--ink)}
 #shots .ask span{background:var(--sun);color:var(--ink)}
 .fire{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;padding:0 20px}
 #shoot{width:78px;height:78px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #0d1226,0 0 0 8px #fff;touch-action:none}#shoot:active{transform:scale(.93)}#shoot:disabled{opacity:.35}
-#look,.pics{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 14px;border-radius:24px;background:var(--deep);justify-self:start;position:relative;cursor:pointer;font-size:15px}
-#look{justify-self:end}#look.on{background:var(--sun);color:var(--ink)}#look:disabled{opacity:.4}
+.pics{flex:none;background:#151c36e6!important}#undo{justify-self:start}
+#look,#undo,.pics{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 14px;border-radius:24px;background:var(--deep);position:relative;cursor:pointer;font-size:15px}.pics{width:48px;padding:0}
+#look{justify-self:end}#look.on{background:var(--sun);color:var(--ink)}#look:disabled,#undo:disabled{opacity:.4}
 .pics input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}.pics:focus-within{outline:3px solid #fff}
 @media(max-height:620px){#shoot{width:62px;height:62px}.sfoot{gap:8px;padding-bottom:12px}}
 #fix .body>h2{font-size:22px;padding-bottom:4px}#fix p{margin:0 0 14px}
@@ -220,10 +224,10 @@ dialog :focus-visible{outline-color:var(--ink)}
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <dialog id="scan" aria-label="Scan cards">
 <div class="eye"><video id="cam" playsinline muted autoplay></video><div id="guide"></div><div id="vars" role="group" aria-label="Does it have a stamp?" hidden></div><p id="say" role="status"></p></div>
-<div class="shead"><button type="button" id="scanoff" aria-label="Close scanner"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button><select id="scanset" aria-label="Which set are these cards from"></select></div>
+<div class="shead"><button type="button" id="scanoff" aria-label="Close scanner"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button><select id="scanset" aria-label="Which set are these cards from"></select><label class="pics" title="Scan from photos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M4 18l5.500-5 3.500 3 3-2.500 5 4"/></svg><input id="pics" type="file" accept="image/*" multiple aria-label="Scan from photos"></label></div>
 <div class="sfoot"><ul id="shots" aria-label="Scanned cards"></ul>
 <div class="seg" id="smode" role="group" aria-label="Count cards as"></div>
-<div class="fire"><label class="pics">Photos<input id="pics" type="file" accept="image/*" multiple></label><button type="button" id="shoot" aria-label="Take picture"></button><button type="button" id="look" disabled>Check</button></div></div>
+<div class="fire"><button type="button" id="undo" disabled>Undo</button><button type="button" id="shoot" aria-label="Take picture"></button><button type="button" id="look" disabled>Check</button></div></div>
 </dialog>
 <dialog id="make" aria-labelledby="makeh"></dialog>
 <dialog id="pickcol" aria-labelledby="pch"></dialog>
@@ -242,6 +246,9 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const num=s=>s.toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
 const INK='#0e1240';
 const COL={Grass:['#2f8a3c','#fff'],Fire:['#dd3f1c','#fff'],Water:['#1878c2','#fff'],Lightning:['#ffd02b',INK],Psychic:['#8a3fa3','#fff'],Fighting:['#a34b1c','#fff'],Darkness:['#2b2840','#fff'],Metal:['#b4bec9',INK],Fairy:['#d3408a','#fff'],Dragon:['#806a10','#fff'],Colorless:['#e6e0d4',INK],Trainer:['#cfe0ff',INK],Energy:['#f3eaff',INK]};
+// Our own simple drawings for the card types, on each type's color
+const ICON={Grass:'<path d="M5 19C4 10 9 4.500 20 4c.5 10-5 15.500-13 14.500M5 20.500C7.500 15 11 11.500 15 9"/>',Fire:'<path class="f" d="M12.500 2.500c.6 4 5.500 6 5.500 11.500a6 6 0 0 1-12 0c0-2.800 1.500-4.300 2.600-6 .5 1.500 1.200 2.200 2 2.600.6-2.800.3-5.200 1.900-8.100z"/>',Water:'<path class="f" d="M12 2.500c3.500 4.600 6.500 8 6.500 12a6.500 6.500 0 0 1-13 0c0-4 3-7.400 6.500-12z"/>',Lightning:'<path class="f" d="M14 2 5 13.500h5.500L9 22l10-12.500h-6z"/>',Psychic:'<path d="M2.500 12c5-7.500 14-7.500 19 0-5 7.500-14 7.500-19 0z"/><circle class="f" cx="12" cy="12" r="3.200"/>',Fighting:'<path class="f" d="M5 10.500V8a1.700 1.700 0 0 1 3.400 0V6.500a1.700 1.700 0 0 1 3.400 0 1.700 1.700 0 0 1 3.400 0V8a1.700 1.700 0 0 1 3.300.5V14a6 6 0 0 1-6 6h-2A5.500 5.500 0 0 1 5 14.500z"/>',Darkness:'<path class="f" d="M15.500 3A9.500 9.500 0 1 0 21 15.500 8 8 0 0 1 15.500 3z"/>',Metal:'<path d="M12 2.800l8 4.600v9.200l-8 4.600-8-4.600V7.400z"/><circle class="f" cx="12" cy="12" r="3"/>',Fairy:'<path class="f" d="M12 6.500C10 2.500 4 3.500 4.500 8c.2 2.300 2 3.500 4 3.800-2 .8-3.200 2.300-2.500 4.500 1 3 5 2.500 6-1 1 3.500 5 4 6 1 .7-2.200-.5-3.700-2.500-4.500 2-.3 3.800-1.500 4-3.800C20 3.500 14 2.500 12 6.500z"/>',Dragon:'<path class="f" d="M4 3c1.500 6 1.500 12-.5 18 3.500-2 5-5 5.500-8 .5 3 0 5.500-1 8 4-2 5.500-5.500 5.500-9 1 2.500 1 5 .3 7.500C18 16 20.500 10 20 3c-2.500 3-5 4.500-8 4.500S6.500 6 4 3z"/>',Colorless:'<path class="f" d="M12 2.500l2.400 6 6.400-1.300-4 5.100 4 5.100-6.400-1.300-2.400 5.900-2.400-5.900-6.400 1.300 4-5.100-4-5.100 6.400 1.300z"/>',Trainer:'<circle class="f" cx="12" cy="7.500" r="4.200"/><path class="f" d="M4 21c0-4.800 3.500-7.500 8-7.500s8 2.700 8 7.500z"/>',Energy:'<circle cx="12" cy="12" r="8.800"/><path class="f" d="M13.500 5.500 7.500 13.200h3.700L10.300 18.500l6.200-7.900h-3.800z"/>'};
+const icon=t=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>`;
 const TABS=['#ffd166','#f2a08f','#93d3c0','#e8b4d0','#a9c4ea','#c4da8f','#f0b980','#c5b8e8'];
 const KIND={P:'Pokémon',T:'Trainer',E:'Energy'},PLAIN=/^(|Common|Uncommon|Rare|Promo)$/,RECENT=14,PAGE=90;
 let sets=[],cards=null,hits=[],shown=0,cur=null,type='',at=0,failed=false;
@@ -553,7 +560,8 @@ function find(keep){
   }
   const kinds=Object.keys(COL).filter(t=>found.some(([,c])=>c.types.includes(t)||c.kind===t));
   if(type&&!kinds.includes(type))type='';
-  $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}">${t||'All'}</button>`).join(''):'';
+  $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}"${t?` class="ty" aria-label="${t}" title="${t}" style="${paint(COL[t])}">${icon(t)}${t===type?`<span>${t}</span>`:''}`:'>All'}</button>`).join(''):'';
+  const on=type&&$('types').querySelector('[aria-pressed=true]');if(on)$('types').scrollLeft=Math.max($('types').scrollLeft,on.offsetLeft+on.offsetWidth-$('types').offsetLeft-$('types').clientWidth+16);
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
   if(sort==='name')hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||byNum(a,b));else if(sort==='number')hits.sort(byNum);else if(sort==='rarity')hits.sort(byRare);
   $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):cur&&have==='y'&&hits.length?`${hits.reduce((n,c)=>n+owned(c),0).toLocaleString()} total, ${hits.length.toLocaleString()} different in your stock`:cur&&have==='n'&&hits.length?`${hits.length.toLocaleString()} missing`:hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?(have==='y'?words.length||type?'None of your cards in this set match.':'You don’t have any cards from this set yet.':have==='n'?words.length||type?'None of the cards you’re missing match.':'Nothing missing. You have every card in this set.':'Nothing in this set matches.'):setHits.length?'No single cards match, but here’s the set.':'No cards match. Try just the first few letters of the name.';
@@ -742,18 +750,27 @@ $('vars').addEventListener('click',e=>{
   const b=e.target.closest('button'),s=varOf;if(!b||!s||performance.now()-varAt<350)return; // a new card just took this one's place: that tap was meant for the last
   const [c,v]=varList[b.dataset.i];
   if(b.getAttribute('aria-pressed')==='true'){if(!s.first)return;answer(s,...s.first)} // a second tap puts the regular card back
-  else{if(s.card&&!s.first)s.first=[s.card,s.v];answer(s,c,v||(s.v&&c.v.includes(s.v)?s.v:''));say(`${c.name}, ${stampOf(c,v)[2]}`)}
+  else{if(s.card&&!s.first)s.first=[s.card,s.v];answer(s,c,v||(s.v&&c.v.includes(s.v)?s.v:''));sayCard(s,stampOf(c,v)[2])}
   drawShot(s);drawVars(s);
 });
+// New the first time you have a card at all, else how many you have now
+const tag=s=>s.state==='done'&&s.count?`<em class="${s.count===1?'new':''}">${s.count===1?'New':s.count}</em>`:'';
+const sayCard=(s,t)=>$('say').innerHTML=`${esc(s.card.name)}, ${esc(t)}<em class="${s.count===1?'new':''}">${s.count===1?'New!':'You have '+s.count}</em>`;
+function drop(s){ // forget a scan and take its card back out
+  if(s.card)put(s.card,s.v,own(s.card,s.v)-1);
+  shots=shots.filter(x=>x!==s);s.li.remove();s.state='gone';say(s.card?`Took back ${s.card.name}`:'Took back that scan');if(varOf===s)drawVars(null);
+  if(shots[0])drawShot(shots[0]);else{$('look').disabled=true;$('look').className='';$('look').textContent='Check';$('undo').disabled=true}
+}
+$('undo').addEventListener('click',()=>{if(shots[0])drop(shots[0])});
 function answer(s,c,v){ // counts the card, taking back an earlier answer for the same photo
   if(s.card)put(s.card,s.v,own(s.card,s.v)-1);
   s.card=c;s.v=v||pick(c)||c.v[0];s.state='done';put(c,s.v,own(c,s.v)+1);
-  say(`${c.name}, ${vname(s.v).toLowerCase()}`);
+  s.count=owned(c);sayCard(s,vname(s.v).toLowerCase());
 }
 function drawShot(s){
   if(!s.li){s.li=document.createElement('li');s.li.innerHTML='<button type="button"><span></span></button>';s.li.firstChild.prepend(s.pic);s.li.firstChild.onclick=()=>openFix(s);$('shots').prepend(s.li);$('shots').scrollLeft=0}
-  const b=s.li.firstChild;b.className=s.state;b.lastChild.textContent=s.state==='busy'?'…':s.state==='ask'?'Check':s.card.set.code+' '+s.card.n;
-  b.setAttribute('aria-label',s.state==='done'?`${s.card.name}, ${vname(s.v)}`:s.state==='ask'?'Needs checking':'Matching');
+  const b=s.li.firstChild;b.className=s.state;b.querySelector('em')?.remove();b.insertAdjacentHTML('beforeend',tag(s));$('undo').disabled=false;b.querySelector('span').textContent=s.state==='busy'?'…':s.state==='ask'?'Check':s.card.set.code+' '+s.card.n;
+  b.setAttribute('aria-label',s.state==='done'?`${s.card.name}, ${vname(s.v)}, ${s.count===1?'new':'you have '+s.count}`:s.state==='ask'?'Needs checking':'Matching');
   const n=shots.filter(x=>x.state==='ask').length;$('look').disabled=!n;$('look').className=n?'on':'';$('look').textContent=n?`Check ${n}`:'Check';
   $('dockscan').textContent=n&&!$('scan').open?`Scan (${n})`:'Scan';
 }
@@ -813,8 +830,8 @@ $('fix').addEventListener('click',e=>{
   const asked=s.state==='ask';
   if(b.dataset.c){answer(s,s.hits[b.dataset.c]);drawShot(s)}
   else if(b.dataset.v){answer(s,s.card||s.guess,b.dataset.v);drawShot(s)}
-  else{if(s.card)put(s.card,s.v,own(s.card,s.v)-1);shots=shots.filter(x=>x!==s);s.li.remove();s.state='gone';if(shots[0])drawShot(shots[0]);else{$('look').disabled=true;$('look').className='';$('look').textContent='Check'}}
-  if(varOf===s){s.first=null;drawVars(s.state==='gone'?null:s)}
+  else drop(s);
+  if(varOf===s){s.first=null;drawVars(s)}
   if(asked||s.state==='gone')asked?nextFix():$('fix').close();else openFix(s);
 });
 for(const i of['dockscan','scanbtn'])$(i).addEventListener('click',openScan);
