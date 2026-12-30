@@ -154,7 +154,7 @@ dialog{overscroll-behavior:contain}
 .opts img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block;background:#cdd3e6;margin-bottom:6px}.opts span{padding:0 6px}
 #fix .seg{background:#e6e9f4;flex-wrap:wrap;margin-bottom:16px}#fix .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 .rar{position:absolute;left:7px;bottom:7px;height:22px;min-width:22px;padding:0 5px;border-radius:11px;background:#fff;color:#16181f;display:flex;align-items:center;justify-content:center;gap:1px;font:800 12px/1 Figtree,sans-serif;pointer-events:none;box-shadow:0 0 0 1.5px #0e124066}
-.pc:not(.pic)~.rar{bottom:48px}.rar svg{display:block;height:14px;width:auto}dd .rar{position:static;display:inline-flex;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1.5px #0e124033}
+.pc:not(.pic)~.rar{bottom:48px}.rar svg{display:block;height:14px;width:auto}.rar img{display:block;height:17px;width:auto}dd .rar{position:static;display:inline-flex;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1.5px #0e124033}
 /* Card art, where the page is allowed to load it */
 .art .pc.pic{padding:0;background:var(--c)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .big{display:block;width:min(62%,250px);margin:0 auto 18px;border-radius:11px}
@@ -399,7 +399,7 @@ const [BLACK,WHITE,SILVER,YELLOW,HOLLOW]=[[DARK],['#fff',DARK],['#c9d1dc','#6b74
 // name on file: [how rare, from 0 up; the mark]
 const RARE={Common:[10,'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/></svg>'],Uncommon:[20,'<svg viewBox="0 0 16 16"><path d="M8 1.2 14.8 8 8 14.8 1.2 8z"/></svg>'],Rare:[30,stars(BLACK)],
   Promo:[35,`<svg viewBox="0 0 36 16"><path transform="translate(10)" d="${STAR}" fill="${DARK}"/><rect y="5" width="36" height="7.4" rx="1.5" fill="#fff"/><text x="18" y="11.6" text-anchor="middle" font-size="8.6" font-weight="800" textLength="33" fill="${DARK}">PROMO</text></svg>`],
-  'Rare Holo':[40,stars(BLACK)],'Classic Collection':[44,''],'Pikachu Rare':[45,'<svg viewBox="0 0 16 16"><path d="M9.6.8 3 9h4l-1.4 6.2L13 6.6H8.7z" fill="#f7c600" stroke="#16181f" stroke-width="1" stroke-linejoin="round"/></svg>'],
+  'Rare Holo':[40,stars(BLACK)],'Classic Collection':[44,''],'Pikachu Rare':[45,'<img src="pikachu.png" alt="">'],
   'Rare BREAK':[47,stars(WHITE)],'Rare Prime':[48,stars(WHITE)],'Double Rare':[50,stars(BLACK,BLACK)],'Rare Holo EX':[50,stars(WHITE)],'Rare Holo ex':[50,stars(BLACK)],'Rare Holo GX':[50,stars(WHITE)],'Rare Holo V':[50,stars(WHITE)],'Holo Rare V':[50,stars(WHITE)],'Rare Holo LV.X':[51,stars(BLACK)],
   'Rare Holo VSTAR':[52,stars(WHITE)],'Holo Rare VSTAR':[52,stars(WHITE)],'Rare Holo VMAX':[53,stars(WHITE)],'Holo Rare VMAX':[53,stars(WHITE)],'Trainer Gallery Rare Holo':[56,stars(WHITE)],
   'Rare Prism Star':[58,stars(BLACK)],'Rare ACE':[59,stars(WHITE)],'ACE SPEC Rare':[59,stars(['#e5109c'])],'Radiant Rare':[60,stars(WHITE)],'Amazing Rare':[61,'<svg viewBox="0 0 16 16"><path d="M8 8V0l3 2.5z" fill="#e8392e"/><path d="M8 8l3-5.5 4.4.4L14 7z" fill="#f59a1b"/><path d="M8 8l6-1 1.6 4-4 .6z" fill="#7bbf3a"/><path d="M8 8l3.6 3.6L10 16l-2.6-3z" fill="#1fa7a0"/><path d="M8 8l-.6 5L3 14.6 3.4 10z" fill="#2f6fd0"/><path d="M8 8l-4.6 2L0 6.6l4-1z" fill="#8a4bc0"/><path d="M8 8 4 5.6 4.4 1.4 8 3z" fill="#e0469b"/><path d="M8 4.4 11 12H9.3l-.5-1.4H7.2L6.700 12H5zm0 3.100-.5 1.700h1z" fill="#fff"/></svg>'],
