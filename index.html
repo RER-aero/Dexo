@@ -588,15 +588,15 @@ function modes(){
 }
 function settle(s,m){
   if(s.pack){
-    const l=[];for(const [a,b,v] of m.hits){const c=card(a,b),r=c&&(c.set.id===s.pack?c:reprints(c).find(x=>x.set.id===s.pack));if(r&&!l.some(x=>x[1]===r.id))l.push([r.set.id,r.id,v])}
+    const l=[];for(const [a,b,v] of m.hits){const c=card(a,b);for(const r of c?[c,...reprints(c)]:[])if(r.set.id===s.pack&&!l.some(x=>x[1]===r.id))l.push([r.set.id,r.id,v])}
     m={...m,any:m.hits,hits:l};
   }
   const top=m.hits[0],next=m.hits[1],all=m.any?.[0];
   s.hits=[];for(const [a,b] of all&&top&&all[2]>top[2]+.1?[...m.any,...m.hits]:[...m.hits,...(m.any||[])]){const c=card(a,b);if(c&&!s.hits.includes(c))s.hits.push(c)}
   const sure=top&&top[2]>=.6&&(!next||top[2]-next[2]>=.015)&&(!all||top[2]>=all[2]-.02);
   s.hits=[...new Set(s.hits.flatMap((c,i)=>i<2?[c,...reprints(c),...(original(c)?[original(c)]:[])]:[c]))];
-  const c=s.hits[0];
-  if(sure&&c&&state==='ready'){
+  const c=s.hits[0],double=c&&reprints(c).some(x=>x.set.id===c.set.id); // trainer kits repeat a card under several numbers, so ask which
+  if(sure&&!double&&c&&state==='ready'){
     const v=version(c,shine(m.foil),m.look,s.lit);
     if(v)answer(s,c,v);else{s.state='ask';s.guess=c;navigator.vibrate?.([30,50,30]);say(`${c.name}: check which version`)}
   }
@@ -661,7 +661,7 @@ function openScan(){
 function openFix(s){
   if(s.state==='busy')return;fixing=s;
   const known=s.card||s.guess,vs=known?versionsOf(known):[];for(const v of['n','r','h'])if(known&&!vs.some(x=>x[0]===v))vs.push(v);
-  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,9).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
+  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,15).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
   const p=document.createElement('canvas');p.width=310;p.height=433;p.getContext('2d').drawImage(s.pic,0,0);$('fix').querySelector('.row').append(p);
   if(!$('fix').open)$('fix').showModal();
 }
