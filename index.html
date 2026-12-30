@@ -64,6 +64,17 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 @media(min-width:680px){#dlist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 #dlist li{position:relative;content-visibility:auto;contain-intrinsic-size:auto 190px;padding:6px 5px 0 0;margin:-6px -5px 0 0}#dlist .need .pc{opacity:.45;filter:grayscale(1)}#dlist .has{top:0;right:0}
 #dlist p{margin:5px 2px 0;font-size:13px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}#dlist p span{display:block;font-weight:500;color:#c9d0e6}
+/* Trading */
+#traderow{margin:-8px 0 30px;align-items:center}#traderow b{font-size:18px}#traderow span{font-size:14px;color:#c9d0e6}
+#trade{max-width:760px}#trade>h2{font:400 clamp(28px,7vw,42px)/1.05 var(--fat);padding-top:12px}#trade h3{font-size:20px;line-height:1.25;margin:34px 0 6px}#trade p{margin:6px 0 14px}#trade .soft{color:#c9d0e6}
+#trade input[type=text]{display:block;width:100%;height:52px;border:0;border-radius:26px;padding:0 20px;font:600 17px Figtree,sans-serif;background:#fff;color:var(--ink);appearance:none}
+#trade label.f{display:block;font-weight:700;margin:18px 0 0}#trade label.f input{margin-top:8px}
+#trade .wants{list-style:none;margin:10px 0 0;padding:0;max-height:340px;overflow:auto;border-radius:14px;background:var(--deep)}
+.wants label{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;font-weight:600;cursor:pointer}.wants span{flex:1;min-width:0}.wants small{flex:none;font-size:14px;color:#c9d0e6;font-weight:500}.wants input{flex:none;width:22px;height:22px;accent-color:var(--sun)}
+#trade .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#trade .two button,#trade .wide{min-height:52px;border-radius:26px;background:var(--deep);font-weight:700;padding:0 16px}#trade .two .go{background:var(--sun);color:var(--ink)}#trade .wide{width:100%;margin-top:10px}#trade button:disabled{opacity:.45}
+.pals{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.pals li{display:flex;border-radius:14px;background:var(--deep)}.pals button{background:none;min-height:60px;text-align:start;padding:8px 16px;font-weight:700}.pals button:first-child{flex:1}.pals small{display:block;font-size:14px;font-weight:500;color:#c9d0e6}
+.swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;list-style:none;margin:14px 0 0;padding:0}@media(min-width:680px){.swap{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.swap li{position:relative;content-visibility:auto;contain-intrinsic-size:auto 200px}.swap p{margin:5px 2px 0!important;font-size:13px;line-height:1.25;font-weight:600}.swap p span{display:block;font-weight:500;color:#c9d0e6}
 /* Binder page: three pockets across on a phone */
 #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;list-style:none;margin:0;padding:0}
 @media(min-width:600px){#list{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}}
@@ -215,8 +226,9 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
+<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><button class="mine" id="traderow" type="button" data-go="trade" hidden><b>Trade with friends</b><span id="tradesum"></span></button><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
 <section id="dex" hidden><h2 id="dtitle"></h2><p id="dstat" role="status"></p><span class="bar"><i id="dfill"></i></span><div class="pick"><div class="seg" id="dhave" role="group" aria-label="Show"></div></div><ul id="dlist"></ul></section>
+<section id="trade" hidden></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
@@ -324,6 +336,8 @@ function paintStock(){
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');r=b.querySelector('.bar'),got=per[s.id]||0;e.textContent=got?`${got} of ${s.count}`:`${s.count} cards`;r.hidden=!got;r.firstChild.style.width=got/s.count*100+'%'});
     if(cur)paintSet();if(reg||!$('home').hidden){const m=caught();if(reg)drawDex(m);else paintDexes(m)}
+    if(trading){if(!$('card').open)drawTrade();paintTrade()}
+    $('traderow').hidden=!all;$('tradesum').textContent=T.pals.length?`${T.pals.length} ${T.pals.length===1?'friend':'friends'}`:'';
   }
   paintCols();
   document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col&&!col.mon)li.className=n?'':'miss';else if((cur||col)&&state==='ready')li.className=n?'':'need';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
@@ -419,7 +433,7 @@ const printed=c=>/^tot/.test(c.set.id)&&original(c)?printed(original(c)):/^\d+$/
 // Japanese cards are sets of their own, listed after the English ones. One switch says which language the home screen, the search and the scanner use
 let lang='en';try{if(localStorage.getItem('card-lang')==='ja')lang='ja'}catch(e){}
 const short=s=>s.ja?s.name.replace(' (Japanese)',''):s.name;
-function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||!!reg||document.body.classList.contains('home')}
+function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||!!reg||!!trading||document.body.classList.contains('home')}
 function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem('card-lang',l)}catch(e){}drawHome();drawLang();refresh()}
 for(const i of['lang1','lang2'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.k);if(!$('cards').hidden)find()});
 // Rarity marks, drawn here to match what is printed next to the card's number: shapes on English cards, letters on Japanese ones
@@ -477,14 +491,15 @@ function fold(i,on){
   if(!d.firstChild)d.innerHTML=box(l.filter(s=>!x.includes(s)))+(x.length?`<h4>Promos and starter decks</h4>${box(x)}`:'');refresh();
 }
 function route(){
+  if(/^#trade-(?!mine$|with-)/.test(location.hash)){const id=takeLink(location.hash);history.replaceState(null,'','#trade-with-'+(id||'x'))} // a friend's link: keep the list, tidy the address
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
-  const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||h.startsWith('mon-')&&monCol(+h.slice(4))||null,g=h.startsWith('dex-')&&REGIONS.find(x=>x.id===h.slice(4))||null,wasg=reg,list=!!s||!!k||!!g||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
-  reg=g;if(s!==cur||!list||was!==mine||wasc!==k||wasg!==g){type='';ver='';only='';have='';sort='';if(!list||s||k||g||wasg||mine||was)$('q').value=''}
+  const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||h.startsWith('mon-')&&monCol(+h.slice(4))||null,g=h.startsWith('dex-')&&REGIONS.find(x=>x.id===h.slice(4))||null,wasg=reg,t=h==='trade'?'home':h==='trade-mine'?'mine':h.startsWith('trade-with-')?h.slice(11):null,wast=trading,list=!!s||!!k||!!g||!!t||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
+  reg=g;trading=t;if(s!==cur||!list||was!==mine||wasc!==k||wasg!==g||wast!==t){type='';ver='';only='';have='';sort='';if(!list||s||k||g||wasg||t||wast||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k&&!k.mon?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
-  drawLang();$('byrare').hidden=!list||!!g;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list||!!g;$('dex').hidden=!g;$('back').hidden=!list;
+  drawLang();$('byrare').hidden=!list||!!g||!!t;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list||!!g||!!t;$('dex').hidden=!g;$('trade').hidden=!t;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
   $('q').placeholder=g?'Pokémon or its number':k?.mon?'Set or number':mine?'Name, set or number':s?'Name or number in this set':k?'Name, set or number':'Card, set or number';
-  if(g){for(const i of['byname','dockstock','stockbtn'])$(i).setAttribute('aria-current','false');dexDrawn='';if(dexFrom!==g.id){dhave='';dexY=0}drawDex();scrollTo(0,dexY);dexFrom=g.id;refresh()}else if(list){find();scrollTo(0,0)}else{dexFrom='';for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
+  if(t){for(const i of['byname','dockstock','stockbtn'])$(i).setAttribute('aria-current','false');if(wast!==t){tradeDrawn='';tradeAll={}}drawTrade();scrollTo(0,0);refresh()}else if(g){for(const i of['byname','dockstock','stockbtn'])$(i).setAttribute('aria-current','false');dexDrawn='';if(dexFrom!==g.id){dhave='';dexY=0}drawDex();scrollTo(0,dexY);dexFrom=g.id;refresh()}else if(list){find();scrollTo(0,0)}else{dexFrom='';for(const i of['byname','bynum','dockstock'])$(i).setAttribute('aria-current','false');for(const i of['byname','bynum'])$(i).removeAttribute('aria-label');scrollTo(0,homeY);refresh()}
 }
 let homeY=0;
 function go(h){if(reg)dexY=scrollY;if(document.body.classList.contains('home'))homeY=scrollY;if(location.hash.slice(1)!==h){location.hash=h;route()}}
@@ -525,12 +540,113 @@ function drawDex(m=caught()){
   const l=[];for(let n=reg.a;n<=reg.z;n++){const k=' '+monKey(dex[n-1]);if((!dhave||m.has(n)===(dhave==='y'))&&words.every(w=>/^\d+$/.test(w)?+w===n:k.includes(' '+w)))l.push(n)}
   $('dstat').textContent=state==='loading'||!whole?'Loading…':words.length?l.length?`${l.length} Pokémon`:'No Pokémon match here.':dhave==='y'&&!g?'None yet. Any card of a Pokémon fills its spot.':dhave==='n'?g===t?'Nothing missing. You have them all!':`${(t-g).toLocaleString()} missing`:g===t?`Complete! You have all ${t.toLocaleString()}`:g?`You have ${g.toLocaleString()} of ${t.toLocaleString()}`:`${t.toLocaleString()} Pokémon, none yet`;
   seg('dhave',[['','All'],['y','Have'],['n','Missing']],dhave);
-  const key=reg.id+cards?.length+l.map(n=>n+':'+(m.has(n)?ref2(m.get(n)[0])+m.get(n)[1]:'')).join();if(key===dexDrawn)return;dexDrawn=key;
+  const key=reg.id+artOK+cards?.length+l.map(n=>n+':'+(m.has(n)?ref2(m.get(n)[0])+m.get(n)[1]:'')).join();if(key===dexDrawn)return;dexDrawn=key;
   $('dlist').innerHTML=l.map(n=>{const h=m.get(n),c=h?h[0]:face1(n);return `<li class="${h?'':'need'}"><button type="button" class="pc${artOK&&c?' pic':''}" data-mon="${n}" aria-label="${esc(dex[n-1])}, number ${n}, ${h?h[1]+' owned':'missing'}" style="${c?tint(c):paint(COL.Colorless)}"><b>${esc(dex[n-1])}</b><span><i class="long">${n}</i></span>${artOK&&c?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}</button>${h?`<span class="has">${h[1]}</span>`:''}<p><span>${String(n).padStart(4,'0')}</span>${esc(dex[n-1])}</p></li>`}).join('');
 }
+// Trading. A list travels inside the link itself, after the #, so it goes only to whoever gets the link: no server sees it.
+// Packed as bytes: version, day, name, then extras and wants, each as sets holding runs of plain card numbers and then any lettered ones
+let trading=null,tradeDrawn='',tradeAll={};
+const T=(()=>{let t={};try{t=JSON.parse(localStorage.getItem('card-trade')||'{}')||{}}catch(e){}return {name:typeof t.name==='string'?t.name.slice(0,20):'',keep:[1,2,4].includes(t.keep)?t.keep:1,on:Array.isArray(t.on)?t.on.filter(x=>typeof x==='string').slice(0,400):null,pals:(Array.isArray(t.pals)?t.pals:[]).filter(p=>p&&typeof p.d==='string'&&/^[a-z0-9]{1,12}$/.test(p.id)).slice(0,30)}})();
+const keepT=()=>{try{localStorage.setItem('card-trade',JSON.stringify(T))}catch(e){note('That couldn’t be saved on this device.')}};
+const DAY0=Date.UTC(2020,0,1);
+function packTrade(name,lists){
+  const o=[1],n=v=>{while(v>127){o.push(v&127|128);v=Math.floor(v/128)}o.push(v)},t=x=>{const b=new TextEncoder().encode(x);n(b.length);o.push(...b)};
+  n(Math.floor((Date.now()-DAY0)/864e5));t(name);
+  for(const l of lists){
+    const by=new Map;for(const c of l)by.set(c.set.id,[...(by.get(c.set.id)||[]),c.id]);n(by.size);
+    for(const [s,ids] of by){
+      const plain=ids.filter(x=>/^[1-9]\d{0,3}$/.test(x)).map(Number).sort((a,b)=>a-b),odd=ids.filter(x=>!/^[1-9]\d{0,3}$/.test(x)),runs=[];
+      for(const v of plain){const r=runs.at(-1);if(r&&v===r[1]+1)r[1]=v;else runs.push([v,v])}
+      t(s);n(runs.length);let at=0;for(const [a,z] of runs){n((a-at)*2+(z>a?1:0));if(z>a)n(z-a);at=z}
+      n(odd.length);odd.forEach(t);
+    }
+  }
+  let b='';for(const x of o)b+=String.fromCharCode(x);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function openTrade(d){ // {day, name, lists:[[ [set, ids] ]]}, or null when it isn't a whole list
+  try{
+    if(d.length>60000||!/^[\w-]+$/.test(d))return null;
+    const b=Uint8Array.from(atob(d.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let i=0,left=60000;
+    const n=()=>{let v=0,k=1;for(let j=0;j<5;j++){if(i>=b.length)throw 0;const x=b[i++];v+=(x&127)*k;if(x<128)return v;k*=128}throw 0},t=()=>{const l=n();if(i+l>b.length||l>200)throw 0;return new TextDecoder().decode(b.subarray(i,i+=l))};
+    if(n()!==1)return null;const day=n(),name=t().slice(0,20),lists=[];
+    for(let k=0;k<2;k++){const sets=n(),l=[];for(let j=0;j<sets;j++){const s=t(),ids=[];let at=0;for(let r=n();r>0;r--){const x=n(),a=at+Math.floor(x/2),z=x%2?a+n():a;if(z>9999||(left-=z-a+1)<0)throw 0;for(let v=a;v<=z;v++)ids.push(String(v));at=z}for(let r=n();r>0;r--){if(--left<0)throw 0;ids.push(t())}l.push([s,ids])}lists.push(l)}
+    return i===b.length?{day,name,lists}:null;
+  }catch(e){return null}
+}
+const inTrade=l=>l.flatMap(([s,ids])=>ids.map(n=>card(s,n)).filter(Boolean));
+const stock=()=>{const l=[];for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[])if(owned(c))l.push(c);return l};
+const spares=()=>stock().filter(c=>versionsOf(c).some(v=>own(c,v)>T.keep)).sort(byRare);
+// What to ask for: any of my sets and collections. Starred sets to begin with, or the fullest ones when nothing is starred
+function wantList(){
+  const mine=[...new Set([...pins,...Object.keys(saved).map(k=>[k,holds(k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])])].map(id=>sets.find(s=>s.id===id)).filter(Boolean);
+  return [...cols.map(k=>({id:'c:'+k.id,name:k.name,get:()=>members(k)})),...mine.map(s=>({id:'s:'+s.id,name:s.name,get:()=>byId.get(s.id)||[]}))].map(w=>({...w,on:T.on?T.on.includes(w.id):pins.length?pins.includes(w.id.slice(2)):mine.slice(0,3).some(s=>'s:'+s.id===w.id)}));
+}
+const wants=()=>[...new Set(wantList().filter(w=>w.on).flatMap(w=>w.get()).filter(c=>!owned(c)))];
+const tradeLink=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'#trade-'+packTrade(T.name.trim(),[spares(),wants()]);
+const palName=p=>openTrade(p.d)?.name||'Your friend';
+function takeLink(text){ // keeps a friend's list; a newer one from the same name takes the old one's place
+  const d=(String(text).match(/#trade-([\w-]+)/)||[])[1],o=d&&openTrade(d);if(!o)return null;
+  let h=5381;for(const c of norm(o.name)||d)h=h*33+c.charCodeAt(0)>>>0;const id=h.toString(36);
+  T.pals=[{id,d},...T.pals.filter(p=>p.id!==id)].slice(0,30);keepT();return id;
+}
+const swapGrid=(l,k,from)=>{const n=tradeAll[k]?l.length:Math.min(l.length,60);return `<ul class="swap">${l.slice(0,n).map((c,i)=>`<li><div class="frame"><button type="button" class="pc${artOK?' pic':''}" data-i="${from+i}" aria-label="${esc(c.name)}, ${esc(c.set.name)} number ${esc(c.n)}" style="${tint(c)}"><b>${esc(c.name)}</b><span><i class="long">${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}</div><p><span>${esc(c.set.code||short(c.set))} ${esc(c.n)}</span>${esc(c.name)}</p></li>`).join('')}</ul>${n<l.length?`<button type="button" class="wide" data-more="${k}">Show all ${l.length.toLocaleString()}</button>`:''}`};
+const cardsN=n=>`${n.toLocaleString()} ${n===1?'card':'cards'}`;
+function drawTrade(){
+  const box=$('trade');if(!whole||state==='loading'){if(tradeDrawn!=='wait'){tradeDrawn='wait';box.innerHTML='<h2>Trade</h2><p>Loading cards…</p>'}return}
+  if(trading==='home'){
+    if(tradeDrawn==='home')return;tradeDrawn='home';
+    box.innerHTML=`<h2>Trade</h2><p>Send a friend a link with your extras and the cards you need. If they use this app too, it shows what you could swap.</p>
+<label class="f">Your name, so friends know whose list it is<input type="text" id="tname" maxlength="20" autocomplete="nickname" value="${esc(T.name)}"></label>
+<h3>My extras</h3><p id="tex" class="soft"></p><div class="seg" id="tkeep" role="group" aria-label="How many of each to keep"></div><button type="button" class="wide" data-go="trade-mine">See both of my lists</button>
+<h3>Cards I need</h3><p id="tneed" class="soft"></p><ul class="wants">${wantList().map(w=>`<li><label><input type="checkbox" value="${esc(w.id)}"${w.on?' checked':''}><span>${esc(w.name)}</span><small>${w.get().filter(c=>!owned(c)).length.toLocaleString()} missing</small></label></li>`).join('')}</ul>
+<div class="two"><button type="button" class="go" id="tshare">Share my list</button><button type="button" id="tcopy">Copy link</button></div><p id="tsay" role="status"></p>
+<h3>Friends’ lists</h3><p class="soft">Got a link from a friend? Copy it, then paste it here.</p><input type="text" id="tpaste" inputmode="url" autocomplete="off" aria-label="Friend’s link" placeholder="Paste a friend’s link"><p id="tbad" role="alert"></p><ul class="pals" id="tpals"></ul>`;
+    paintTrade();return;
+  }
+  const own1=trading==='mine',p=own1?null:T.pals.find(p=>p.id===trading),o=p&&openTrade(p.d);
+  if(!own1&&!o){if(tradeDrawn!=='gone'){tradeDrawn='gone';box.innerHTML='<h2>Trade</h2><p>This trade link is incomplete. Ask your friend to send it again.</p><button type="button" class="wide" data-go="trade">Back to trading</button>'}return}
+  const ex=spares();let html,secs;
+  if(own1){const w=wants();secs=[['ex','My extras',ex,'No extras yet. An extra is any version of a card you have more than you keep.'],['ne','Cards I need',w,'Nothing picked. Choose sets or collections on the trade page.']];html='<h2>My lists</h2>'}
+  else{
+    const who=esc(palName(p)),theirs=inTrade(o.lists[0]),need=inTrade(o.lists[1]),needIds=new Set(need),mineSets=new Set(stock().map(c=>c.set)),any=mineSets.size>0;
+    const get=theirs.filter(c=>!owned(c)).sort((a,b)=>mineSets.has(b.set)-mineSets.has(a.set)||byRare(a,b)),give=ex.filter(c=>needIds.has(c));
+    const d=new Date(DAY0+o.day*864e5);
+    html=`<h2>${who==='Your friend'?'Your friend’s list':who+'’s list'}</h2><p class="soft">Made ${d.toLocaleDateString([], {month:'long',day:'numeric',timeZone:'UTC'})}. It doesn’t update by itself, so ask for a new link after a while.</p>`;
+    if(any)secs=[['get',`${who} has, you need`,get,'Nothing here you don’t already have.'],['give',`You have extra, ${who==='Your friend'?'they need':who+' needs'}`,give,'None of your extras match what they need.'],['had',`${who}’s other extras`,theirs.filter(c=>owned(c)).sort(byRare),'']];
+    else{html+=`<p>You have no cards saved here, so there’s nothing to match yet. If your cards are in the app on your home screen, copy this link, open the app there, and paste it under Trade.</p><button type="button" class="wide" id="tcopyin">Copy this link</button>`;secs=[['get',`${who}’s extras`,theirs.sort(byRare),'No extras on this list.'],['need',`Cards ${who} needs`,need,'']]}
+  }
+  hits=[];html+=secs.filter(x=>x[2].length||x[3]).map(([k,t,l,none])=>{const from=hits.length;hits=hits.concat(l);return `<h3>${t}</h3>${l.length?`<p class="soft">${cardsN(l.length)}</p>${swapGrid(l,k,from)}`:`<p class="soft">${none}</p>`}`}).join('');
+  if(!own1)html+=`<div class="two" style="margin-top:34px"><button type="button" class="go" data-go="trade">Send my list back</button><button type="button" id="tdrop">Delete this list</button></div>`;
+  if(html!==tradeDrawn){tradeDrawn=html;box.innerHTML=html}
+}
+function paintTrade(){ // the numbers on the trade page
+  if(trading!=='home'||!$('tex'))return;
+  const e=spares().length,w=wants().length;
+  $('tex').textContent=e?`${cardsN(e)} you have more than ${T.keep} of in the same version.`:`None yet. An extra is a card you have more than ${T.keep} of in the same version.`;
+  seg('tkeep',[[1,'Keep 1'],[2,'Keep 2'],[4,'Keep 4']],T.keep);
+  $('tneed').textContent=w?`${cardsN(w)} missing from what you tick here.`:'Tick the sets and collections you want to finish.';
+  for(const i of['tshare','tcopy'])$(i).disabled=!e&&!w;
+  $('tpals').innerHTML=T.pals.map(p=>{const o=openTrade(p.d);if(!o)return '';const l=inTrade(o.lists[0]).filter(c=>!owned(c)).length,need=new Set(inTrade(o.lists[1])),g=spares().filter(c=>need.has(c)).length;return `<li><button type="button" data-go="trade-with-${p.id}">${esc(palName(p))}<small>Has ${l.toLocaleString()} you need, needs ${g.toLocaleString()} of your extras</small></button></li>`}).join('');
+}
+async function shareTrade(copy){
+  T.name=$('tname').value.trim().slice(0,20);keepT();const url=tradeLink(),long=url.length>1900?' It’s a long link, and some apps, like Discord, may cut it off. Ticking fewer sets makes it shorter.':'';
+  if(!copy&&navigator.share){try{await navigator.share({title:'My Pokémon card trade list',text:'My extra Pokémon cards and the ones I need:',url});$('tsay').textContent='Shared.'+long;return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);$('tsay').textContent='Link copied. Paste it in a message to your friend.'+long}catch(e){$('tsay').textContent='The link couldn’t be copied on this device.'}
+}
+$('trade').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)go(b.dataset.go);else if(b.dataset.more){tradeAll[b.dataset.more]=1;const y=scrollY;drawTrade();scrollTo(0,y)}
+  else if(b.dataset.i)open(+b.dataset.i);
+  else if(b.closest('#tkeep')){T.keep=+b.dataset.k;keepT();paintTrade()}
+  else if(b.id==='tshare'||b.id==='tcopy')shareTrade(b.id==='tcopy');
+  else if(b.id==='tcopyin'){const p=T.pals.find(p=>p.id===trading);try{await navigator.clipboard.writeText(location.origin+location.pathname+'#trade-'+p.d);b.textContent='Copied'}catch(e){b.textContent='Couldn’t copy'}}
+  else if(b.id==='tdrop'){T.pals=T.pals.filter(p=>p.id!==trading);keepT();go('trade')}
+});
+$('trade').addEventListener('change',e=>{if(e.target.type==='checkbox'){T.on=[...$('trade').querySelectorAll('.wants input:checked')].map(x=>x.value);keepT();paintTrade()}else if(e.target.id==='tname'){T.name=e.target.value.trim().slice(0,20);keepT()}});
+$('trade').addEventListener('input',e=>{if(e.target.id!=='tpaste')return;const v=e.target.value;$('tbad').textContent='';if(!v.trim())return;const id=takeLink(v);if(id){e.target.value='';go('trade-with-'+id)}else if(/#trade-|https?:/.test(v))$('tbad').textContent='That isn’t a whole trade link. Copy it again and paste all of it.'});
 const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there the bottom buttons arrange the list
 function find(keep){
-  if(reg){drawDex();return}
+  if(reg){drawDex();return}if(trading){drawTrade();return}
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
   for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',inList()&&sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
   $('byrare').setAttribute('aria-current',sort==='rarity');
@@ -561,7 +677,6 @@ function find(keep){
   const kinds=Object.keys(COL).filter(t=>found.some(([,c])=>c.types.includes(t)||c.kind===t));
   if(type&&!kinds.includes(type))type='';
   $('types').innerHTML=kinds.length>1?['',...kinds].map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===type}"${t?` class="ty" aria-label="${t}" title="${t}" style="${paint(COL[t])}">${icon(t)}${t===type?`<span>${t}</span>`:''}`:'>All'}</button>`).join(''):'';
-  const on=type&&$('types').querySelector('[aria-pressed=true]');if(on)$('types').scrollLeft=Math.max($('types').scrollLeft,on.offsetLeft+on.offsetWidth-$('types').offsetLeft-$('types').clientWidth+16);
   hits=found.filter(([,c])=>!type||c.types.includes(type)||c.kind===type).sort((a,b)=>b[0]-a[0]).map(x=>x[1]); // stable: ties stay newest set first
   if(sort==='name')hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||byNum(a,b));else if(sort==='number')hits.sort(byNum);else if(sort==='rarity')hits.sort(byRare);
   $('status').textContent=mine?(state==='loading'?'Loading your stock…':state==='off'?'Your stock isn’t available right now.':!all.length?'Nothing here yet. Open a set and tap the plus on each card you have.':hits.length?`${hits.reduce((n,c)=>n+owned(c,ver),0).toLocaleString()} total, ${hits.length.toLocaleString()} different`:'Nothing in your stock matches.'):cur&&have==='y'&&hits.length?`${hits.reduce((n,c)=>n+owned(c),0).toLocaleString()} total, ${hits.length.toLocaleString()} different in your stock`:cur&&have==='n'&&hits.length?`${hits.length.toLocaleString()} missing`:hits.length?hits.length.toLocaleString()+(hits.length===1?' card':' cards'):!whole&&!failed&&!(cur&&byId.has(cur.id))?'Loading older sets…':col?(!members(col).length?'No cards yet. Tap Add cards to choose some.':have==='y'&&!words.length?'You don’t have any of these yet.':have==='n'&&!words.length?'You have every card in this collection.':'Nothing in this collection matches.'):cur?(have==='y'?words.length||type?'None of your cards in this set match.':'You don’t have any cards from this set yet.':have==='n'?words.length||type?'None of the cards you’re missing match.':'Nothing missing. You have every card in this set.':'Nothing in this set matches.'):setHits.length?'No single cards match, but here’s the set.':'No cards match. Try just the first few letters of the name.';
@@ -611,9 +726,9 @@ async function start(kept){
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
   if(!$('cards').hidden)find();
 }
-function ask(mode){const f=$('q');if(document.body.classList.contains('home'))go('search');f.value='';find();f.inputMode=mode;f.focus();find();scrollTo(0,0)}
+function ask(mode){const f=$('q');if(document.body.classList.contains('home')||trading)go('search');f.value='';find();f.inputMode=mode;f.focus();find();scrollTo(0,0)}
 let wait;
-$('q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(document.body.classList.contains('home')){const v=$('q').value;if(!v)return;go('search');$('q').value=v}find();scrollTo(0,0)},100)});
+$('q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(document.body.classList.contains('home')||trading){const v=$('q').value;if(!v)return;go('search');$('q').value=v}find();scrollTo(0,0)},100)});
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;clearTimeout(wait);if(!document.body.classList.contains('home'))find();if(cur&&hits.length===1&&/\d/.test($('q').value)&&add(hits[0])){$('q').value='';find()}else $('q').blur()});
 $('q').addEventListener('focus',()=>document.body.classList.add('typing'));
 $('q').addEventListener('blur',()=>{document.body.classList.remove('typing');$('q').inputMode='search'});
@@ -623,8 +738,8 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
   sort=sort===k?'':k;find();scrollTo(0,0);
 });
 $('byrare').addEventListener('click',()=>{sort=sort==='rarity'?'':'rarity';find();scrollTo(0,0)}); // rarest first
-$('back').addEventListener('click',()=>go(col?.mon&&dexFrom?'dex-'+dexFrom:''));$('dexrow').addEventListener('click',()=>{dexOpen=!dexOpen;$('dexrow').setAttribute('aria-expanded',dexOpen);$('dexes').hidden=!dexOpen;$('dexrow').closest('.era').classList.toggle('on',dexOpen);refresh()});
-$('dhave').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dhave=b.dataset.k;drawDex()}});$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(b)go('mon-'+b.dataset.mon)});
+$('back').addEventListener('click',()=>go(col?.mon&&dexFrom?'dex-'+dexFrom:trading&&trading!=='home'?'trade':''));$('dexrow').addEventListener('click',()=>{dexOpen=!dexOpen;$('dexrow').setAttribute('aria-expanded',dexOpen);$('dexes').hidden=!dexOpen;$('dexrow').closest('.era').classList.toggle('on',dexOpen);refresh()});
+$('card').addEventListener('close',refresh);$('dhave').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dhave=b.dataset.k;drawDex()}});$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(b)go('mon-'+b.dataset.mon)});
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)fold(+b.dataset.era,b.getAttribute('aria-expanded')==='false')});
 $('allmine').addEventListener('click',()=>{allMine=!allMine;refresh()});$('hiscan').addEventListener('click',()=>$('dockscan').click());
 $('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.ja?'ja':'en');go('search');$('q').value=v;find()});
@@ -632,7 +747,7 @@ $('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id
 $('findset').addEventListener('click',()=>{ask('search');$('q').placeholder='Set name or code'});
 $('sethits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('set-'+b.dataset.set)});
 $('home').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.set)go('set-'+b.dataset.set);else if(b?.dataset.go)go(b.dataset.go)});
-$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('types').scrollLeft;type=b.dataset.t;find();$('types').scrollLeft=x});
+$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('types').scrollLeft;type=b.dataset.t;find();const on=$('types').querySelector('[aria-pressed=true]');$('types').scrollLeft=on?Math.max(x,on.offsetLeft+on.offsetWidth-$('types').offsetLeft-$('types').clientWidth+16):x});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add&&adding){toggle(adding,hits[b.dataset.add]);return}if(b.dataset.add){const fast=document.activeElement===$('q')&&/\d/.test($('q').value);if(!add(hits[b.dataset.add]))open(+b.dataset.add);else if(fast){$('q').value='';find()}}else open(+b.dataset.i)});
 $('list').addEventListener('pointerdown',e=>{if(e.target.closest('.plus')&&document.activeElement===$('q'))e.preventDefault()});
 $('list').addEventListener('mousedown',e=>{if(e.target.closest('.plus')&&document.activeElement===$('q'))e.preventDefault()}); // keeps the keypad up
@@ -658,7 +773,7 @@ $('make').addEventListener('click',e=>{
 $('make').addEventListener('input',e=>{if(e.target.id==='mq'&&['name','artist'].includes(making.k))drawSug()});
 $('make').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();(making.k==='edit'?$('msave'):making.k==='own'?$('mgo'):$('mq')).click();if(making.k==='name'||making.k==='artist')$('mq').blur()}});
 $('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'cols' in b.dataset){openPickCol(hits[at]);return}if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':reg?'dex-'+reg.id:col?col.mon?'mon-'+col.mon:'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':reg?'dex-'+reg.id:trading?trading==='home'?'trade':trading==='mine'?'trade-mine':'trade-with-'+trading:col?col.mon?'mon-'+col.mon:'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
 const io=new IntersectionObserver(e=>e[0].isIntersecting&&more(),{rootMargin:'900px'});io.observe($('end'));
 $('list').addEventListener('focusin',()=>shown<hits.length&&$('list').lastElementChild.contains(document.activeElement)&&more());
 // Scanner: every tap grabs a frame at once; matching runs in the background, in order
@@ -1013,6 +1128,6 @@ if(!window.claude){
   }).catch(()=>{});
 }
 // Pictures load only where the page may reach the picture site; otherwise the coloured cards stay
-const probe=new Image;probe.onload=()=>{artOK=true;document.body.classList.add('art');if(cards&&!$('cards').hidden)find(true)};probe.onerror=()=>{probe.onerror=null;probe.src='https://images.scrydex.com/pokemon/base1-58/small'};probe.src='https://assets.tcgdex.net/en/base/base1/58/low.webp';
+const probe=new Image;probe.onload=()=>{artOK=true;document.body.classList.add('art');if(cards&&!$('cards').hidden)find(true);else refresh()};probe.onerror=()=>{probe.onerror=null;probe.src='https://images.scrydex.com/pokemon/base1-58/small'};probe.src='https://assets.tcgdex.net/en/base/base1/58/low.webp';
 }
 </script></body></html>
