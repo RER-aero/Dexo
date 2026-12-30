@@ -111,7 +111,7 @@ dialog{overscroll-behavior:contain}
 #colbar.plainset #edit,#colbar.plainset #addto{display:none}
 .box button{flex-wrap:wrap}.box b{flex:1}.box .bar{width:100%;background:#d3d8ea}.box .bar i{background:var(--blue)}.box .bar[hidden]{display:none}
 #colbar{padding-top:14px}#colbar .bar{background:var(--deep);max-width:520px}
-#list li.miss .pc{opacity:.38;filter:grayscale(1)}
+#list li.miss .pc{opacity:.38;filter:grayscale(1)}#list li.need .pc{opacity:.8;filter:grayscale(1)}
 .plus.in span{background:var(--sun)}
 #picking{position:sticky;top:72px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sun);color:var(--ink);border-radius:14px;padding:6px 8px 6px 16px;font-weight:700}
 #picking button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700}
@@ -294,7 +294,7 @@ function paintStock(){
     if(cur)paintSet();
   }
   paintCols();
-  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col)li.className=n?'':'miss';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
+  document.querySelectorAll('#list li').forEach((li,i)=>{const c=hits[i],n=c&&owned(c,mine?ver:'');if(col)li.className=n?'':'miss';else if(cur&&state==='ready')li.className=n?'':'need';if(adding&&c){const y=isIn(adding,c),b=li.querySelector('.plus');if(b.classList.contains('in')!==y||!b.dataset.pk){b.dataset.pk=1;b.classList.toggle('in',y);b.setAttribute('aria-pressed',y);b.querySelector('path').setAttribute('d',y?'M2 8.5l4 4 8-9':'M8 2v12M2 8h12')}}let h=li.querySelector('.has');if(!n){h?.remove();return}if(!h){h=document.createElement('span');h.className='has';li.append(h)}if(h.textContent!==String(n)){h.textContent=n;li.firstChild.setAttribute('aria-label',`${c.name}, number ${c.n}, ${n} owned`)}});
   if($('card').open)document.querySelectorAll('.vers li[data-v]').forEach(li=>{const n=own(hits[at],li.dataset.v);li.querySelector('output').textContent=n;const [a,b]=li.querySelectorAll('button');a.disabled=state!=='ready'||!n;b.disabled=state!=='ready'});
   else if(mine&&cards&&owners()!==lastOwners)find(true);
 }
