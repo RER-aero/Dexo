@@ -833,12 +833,15 @@ function settle(s,m){
   const sure=top&&top[2]>=.6&&(!next||top[2]-next[2]>=.015)&&(!all||top[2]>=all[2]-.02);
   s.hits=[...new Set(s.hits.flatMap((c,i)=>i<2?[c,...reprints(c),...(original(c)?[original(c)]:[])]:[c]))];
   const c=s.hits[0],double=c&&reprints(c).some(x=>x.set.id===c.set.id); // trainer kits repeat a card under several numbers, so ask which
-  s.twin=!!(sure&&double);
+  // Sets reuse pictures, so a close second may be the real card: its stamps are offered as well, and when it's a tie, so are the cards themselves
+  s.alike=top&&top[2]>=.6&&c?[...new Set([c,...m.hits.filter(h=>h[2]>=Math.max(.6,top[2]-.12)).map(h=>card(h[0],h[1]))].filter(x=>x&&x.name===c.name))].slice(0,6):[];
+  s.tie=!sure&&s.alike.length>1&&!!next&&top[2]-next[2]<.015&&s.alike.includes(card(next[0],next[1]))&&(!all||top[2]>=all[2]-.02);
+  s.twin=!!(sure&&double)||s.tie;s.seen=[shine(m.foil),m.look];
   if(sure&&!double&&c&&state==='ready'){
     const v=version(c,shine(m.foil),m.look,s.lit);
     if(v)answer(s,c,v);else{s.state='ask';s.guess=c;navigator.vibrate?.([30,50,30]);say(`${c.name}: check which version`)}
   }
-  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.twin?`${c.name}: tap the number it has`:s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
+  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.tie?`${c.name}: tap its set or stamp`:s.twin?`${c.name}: tap the number it has`:s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
   drawShot(s);drawVars(s);
 }
 // Prints that only differ by a small stamp look the same to the scanner, so the last card's possible stamps wait as big round buttons over the camera
@@ -857,16 +860,22 @@ function stampOf(c,v){ // [round picture, how it sits, words]
 // They fade after a few seconds, except when the card can't be counted without one
 let varTimer=0;
 function fadeVars(){
-  clearTimeout(varTimer);const s=varOf,box=$('vars');box.classList.remove('fade');if(!s||s.twin&&s.state==='ask')return;
+  clearTimeout(varTimer);const s=varOf,box=$('vars');box.classList.remove('fade');if(!s||s.twin&&s.state==='ask')return; // a question waits for its answer
   varTimer=setTimeout(()=>{box.classList.add('fade');varTimer=setTimeout(()=>{s.past=true;if(varOf===s)box.hidden=true},400)},4500);
 }
 for(const e of['pointerdown','scroll'])$('vars').addEventListener(e,()=>{if(varOf&&!$('vars').classList.contains('gone'))fadeVars()},{passive:true});
 function drawVars(s){
   const known=s&&!s.past&&(s.card||s.guess||(s.twin&&s.hits[0])),box=$('vars');varList=[];
-  if(known){const base=original(known)||known,all=[...(copies(base.set.id)&&reprints(base).length?[base]:[]),...reprints(base)].filter(c=>!s.pack||c.set.id===s.pack);
-    varList=[...all.map(c=>[c,'']),...(s.pack?[]:base.stamps.map(v=>[base,v]))]}
+  if(known){
+    const bases=[...new Set([known,...(s.alike||[])].map(c=>original(c)||c))],add=(c,v,plain)=>{if(!varList.some(x=>x[0]===c&&x[1]===v))varList.push([c,v,plain])};
+    if(s.tie&&!s.card)for(const c of s.alike)add(c,'',true);
+    for(const base of bases)for(const c of [...(copies(base.set.id)&&reprints(base).length?[base]:[]),...reprints(base)])if(!s.pack||c.set.id===s.pack)add(c,'');
+    if(!s.pack)for(const base of bases)for(const v of base.stamps)add(base,v);
+    // the same stamp on two sets' cards: say which set
+    const n={};for(const [c,v] of varList)if(v)(n[v]??=new Set).add(c);for(const x of varList)x[3]=x[1]&&n[x[1]].size>1;
+  }
   if(varOf!==s)varAt=performance.now();varOf=s;box.className='';box.hidden=!varList.length;
-  box.innerHTML=varList.map(([c,v],i)=>{const [src,how,t]=stampOf(c,v);return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
+  box.innerHTML=varList.map(([c,v,plain,both],i)=>{const [src,how,t0]=plain?['','',`No stamp, ${c.n}`]:stampOf(c,v),t=both?`${t0} ${c.set.code}`:t0;return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':plain?esc(c.set.code||short(c.set).slice(0,3)):'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
 }
 function burst(i){ // swells, then bursts like a bubble: a ring and a few drops fly out
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!i.animate)return;
@@ -881,9 +890,12 @@ function burst(i){ // swells, then bursts like a bubble: a ring and a few drops 
 }
 $('vars').addEventListener('click',e=>{
   const b=e.target.closest('button'),s=varOf;if(!b||!s||s.past||performance.now()-varAt<350)return; // a new card just took this one's place: that tap was meant for the last
-  const [c,v]=varList[b.dataset.i],box=$('vars'),i=b.querySelector('i');s.past=true;clearTimeout(varTimer);burst(i);navigator.vibrate?.(12);
+  const [c,v,plain]=varList[b.dataset.i],box=$('vars'),i=b.querySelector('i');s.past=true;clearTimeout(varTimer);burst(i);navigator.vibrate?.(12);
   i.style.visibility='hidden';box.classList.remove('fade');box.classList.add('gone');setTimeout(()=>{if(varOf===s)box.hidden=true},150);
-  answer(s,c,v||(s.v&&c.v.includes(s.v)?s.v:''));sayCard(s,stampOf(c,v)[2]);drawShot(s);
+  const w=plain?version(c,...s.seen,s.lit):v||(s.v&&c.v.includes(s.v)?s.v:'');
+  if(plain&&!w){s.guess=c;s.twin=s.tie=false;say(`${c.name}: check which version`)}
+  else{answer(s,c,w);if(!plain)sayCard(s,stampOf(c,v)[2])}
+  drawShot(s);
 });
 // Only the first copy of a card you have never had gets a badge
 const tag=s=>s.state==='done'&&s.fresh?'<em>New</em>':'';
