@@ -1,4 +1,4 @@
-# Pokémon card finder
+# Dexo
 
 A phone-first app for tracking a Pokémon card collection. Browse any English set and Japanese sets from 2023 on, count each version you own (plain, holo, reverse holo, ball foils), scan cards with the camera, build your own collections (a Pokémon, an illustrator, or hand-picked), and see how complete each set is and what is missing, star the sets you are working on, fill a Pokédex by region with any card of each Pokémon, swap trade lists with friends by link, find a set by name, sort any set by name, number or rarity, and search your stock by name, set, number, type or version.
 

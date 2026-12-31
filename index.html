@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Pokémon card finder</title>
+<title>Dexo, Pokémon card stock</title>
 <meta name="claude:search" content="A stock tracker for English Pokémon trading cards. Pick a set from a stack of coloured box dividers, or search by card name or printed number, or scan cards with the camera one after another, then count the copies you own, with plain, holo and reverse holo tracked separately. Build your own collections around a Pokémon, an illustrator or hand-picked cards and see what is missing. My stock searches only owned cards by name, set, type or version. Quiet navy page with sets as overlapping dividers and cards laid out like a binder page, coloured by energy type. Also known as a TCG collection or inventory tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#212c50">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Card finder">
+<meta name="apple-mobile-web-app-title" content="Dexo">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;600;700&display=swap">
 <style>
 :root{--blue:#212c50;--deep:#2e3b66;--ink:#151c36;--sun:#ffd166;--paper:#eef0f6;--fat:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
@@ -47,6 +47,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 .era h3 svg{flex:none;transition:transform .16s ease-out}.era [aria-expanded=true] svg{transform:rotate(180deg)}
 .era.on{background:none}.era.on h3 button{background:var(--deep);border-radius:14px;margin-bottom:26px}
 .star{display:inline-block;width:18px;height:18px;margin-left:7px;vertical-align:-1px}
+#nag{padding:18px;margin-bottom:14px;border-radius:14px;background:var(--deep)}#nag b{font-size:18px}#nag p{margin:6px 0 14px;color:#c9d0e6}#nag div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#nag button{min-height:50px;border-radius:25px;font-weight:700;background:var(--blue)}#nag #nagyes{background:var(--sun);color:var(--ink)}
 #hello{padding:18px;margin-bottom:30px;border-radius:14px;background:var(--deep)}#hello b{font-size:20px}#hello p{margin:6px 0 16px;color:#c9d0e6}#hello button{width:100%;min-height:54px;border-radius:27px;font-weight:700}
 
 #starred[hidden]{display:none}#starred{padding-bottom:36px}.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#star{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}#star[hidden]{display:none}#star[aria-pressed=true]{color:var(--sun)}#star[aria-pressed=true] svg{fill:currentColor}
@@ -73,6 +74,9 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 .wants label{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;font-weight:600;cursor:pointer}.wants span{flex:1;min-width:0}.wants small{flex:none;font-size:14px;color:#c9d0e6;font-weight:500}.wants input{flex:none;width:22px;height:22px;accent-color:var(--sun)}
 #trade .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#trade .two button,#trade .wide{min-height:52px;border-radius:26px;background:var(--deep);font-weight:700;padding:0 16px}#trade .two .go{background:var(--sun);color:var(--ink)}#trade .wide{width:100%;margin-top:10px}#trade button:disabled{opacity:.45}
 .pals{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.pals li{display:flex;border-radius:14px;background:var(--deep)}.pals button{background:none;min-height:60px;text-align:start;padding:8px 16px;font-weight:700}.pals button:first-child{flex:1}.pals small{display:block;font-size:14px;font-weight:500;color:#c9d0e6}
+#swapbar{position:sticky;bottom:16px;z-index:3;display:flex;align-items:center;gap:6px;margin-top:20px;padding:8px 8px 8px 18px;border-radius:30px;background:var(--ink);font-weight:600}#swapbar span{flex:1;font-size:15px;line-height:1.25}
+#swapbar button{min-height:44px;padding:0 12px;border-radius:22px;background:none;font-weight:700}#swapbar #swapok{padding:0 16px;background:var(--sun);color:var(--ink)}#swapok:disabled{opacity:.45}
+.swap [aria-pressed=false]{opacity:.5}.swap [aria-pressed=true]{box-shadow:0 0 0 4px var(--sun)}.swap [aria-pressed=true]::after{content:"✓";position:absolute;inset:auto 6px 6px auto;width:32px;height:32px;border-radius:50%;background:var(--sun);color:var(--ink);font:700 20px/32px Figtree,sans-serif;text-align:center}
 .swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;list-style:none;margin:14px 0 0;padding:0}@media(min-width:680px){.swap{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .swap li{position:relative;content-visibility:auto;contain-intrinsic-size:auto 200px}.swap p{margin:5px 2px 0!important;font-size:13px;line-height:1.25;font-weight:600}.swap p span{display:block;font-weight:500;color:#c9d0e6}
 /* Binder page: three pockets across on a phone */
@@ -207,7 +211,7 @@ footer{font-size:14px;padding-block:40px 28px;color:#c9d0e6}
  #dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;padding:12px 12px 14px;background:var(--deep)}
  #dock button{min-height:58px;padding:0;border-radius:29px;font-size:16px;font-weight:700}
  #dock.sorts{grid-template-columns:1fr 1.02fr 1.2fr 1.05fr 1.3fr;gap:5px;padding-inline:8px}#dock.sorts button{font-size:clamp(13px,3.75vw,15px)}
- #stockbtn,#scanbtn{display:none}#toast{bottom:96px}body.typing #toast{bottom:16px}
+ #stockbtn,#scanbtn{display:none}#toast,#swapbar{bottom:96px}body.typing #toast{bottom:16px}
  #dock .go{padding:0}#dock .alt{background:#fff;color:var(--ink)}
  body.typing #dock{display:none}
 }
@@ -226,7 +230,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 </style></head><body class="home">
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
-<section id="home"><h1>Pokémon card finder</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><button class="mine" id="traderow" type="button" data-go="trade" hidden><b>Trade with friends</b><span id="tradesum"></span></button><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
+<section id="home"><h1>Dexo</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><div id="nag" hidden><b></b><p></p><div><button type="button" id="nagyes">Back up</button><button type="button" id="nagno">Not now</button></div></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><button class="mine" id="traderow" type="button" data-go="trade" hidden><b>Trade with friends</b><span id="tradesum"></span></button><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
 <section id="dex" hidden><h2 id="dtitle"></h2><p id="dstat" role="status"></p><span class="bar"><i id="dfill"></i></span><div class="pick"><div class="seg" id="dhave" role="group" aria-label="Show"></div></div><ul id="dlist"></ul></section>
 <section id="trade" hidden></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
@@ -329,12 +333,22 @@ function paintSet(){
   $('status').textContent=!got?`${l.length.toLocaleString()} cards, none yet`:got===l.length?`Complete! You have all ${l.length.toLocaleString()}`
     :`You have ${got.toLocaleString()} of ${l.length.toLocaleString()}`+(main.length&&main.length===cur.total&&main.length<l.length?`. Main set: ${main.filter(c=>owned(c)).length} of ${main.length}`:'');
 }
+// Phones can clear what a page has saved, so say so once there is something to lose
+let driveIs=()=>'',kept={},stockN=0;try{kept=JSON.parse(localStorage.getItem('card-kept')||'{}')||{}}catch(e){}
+const keepK=o=>{Object.assign(kept,o);try{localStorage.setItem('card-kept',JSON.stringify(kept))}catch(e){}nag(stockN)};
+function nag(n){
+  stockN=n;const d=driveIs(),late=d==='ask',since=n-(kept.n||0);
+  const on=!window.claude&&state==='ready'&&!(kept.later>Date.now())&&(late||d!=='on'&&n>=50&&(!kept.at||since>=100));
+  $('nag').hidden=!on;if(!on)return;
+  $('nag').firstChild.textContent=late?'Google Drive backup has stopped':'Your cards aren’t backed up';
+  $('nag').children[1].textContent=late?'Google wants you to sign in again. New cards are only on this device until you do.':kept.at?`You’ve added ${since.toLocaleString()} cards since your last backup file.`:'They’re only on this device. If it’s lost or its browser data is cleared, they’re gone.';
+}
 function paintStock(){
   document.querySelectorAll('.plus').forEach(b=>b.disabled=state!=='ready');
   if(cards){
     let all=0,kinds=0;const per={};
     for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[]){const n=owned(c);if(n){all+=n;kinds++;per[s]=(per[s]||0)+1}}
-    drawMine();const fresh=state==='ready'&&!all;$('hello').hidden=!fresh;$('minebtn').hidden=fresh;
+    drawMine();const fresh=state==='ready'&&!all;$('hello').hidden=!fresh;$('minebtn').hidden=fresh;nag(all);
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');r=b.querySelector('.bar'),got=per[s.id]||0;e.textContent=got?`${got} of ${s.count}`:`${s.count} cards`;r.hidden=!got;r.firstChild.style.width=got/s.count*100+'%'});
     if(cur)paintSet();if(reg||!$('home').hidden){const m=caught();if(reg)drawDex(m);else paintDexes(m)}
@@ -493,6 +507,7 @@ function fold(i,on){
   if(!d.firstChild)d.innerHTML=box(l.filter(s=>!x.includes(s)))+(x.length?`<h4>Promos and starter decks</h4>${box(x)}`:'');refresh();
 }
 function route(){
+  swap=null;
   if(/^#trade-(?!mine$|with-)/.test(location.hash)){const id=takeLink(location.hash);history.replaceState(null,'','#trade-with-'+(id||'x'))} // a friend's link: keep the list, tidy the address
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||h.startsWith('mon-')&&monCol(+h.slice(4))||null,g=h.startsWith('dex-')&&REGIONS.find(x=>x.id===h.slice(4))||null,wasg=reg,t=h==='trade'?'home':h==='trade-mine'?'mine':h.startsWith('trade-with-')?h.slice(11):null,wast=trading,list=!!s||!!k||!!g||!!t||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
@@ -591,8 +606,25 @@ function takeLink(text){ // keeps a friend's list; a newer one from the same nam
   let h=5381;for(const c of norm(o.name)||d)h=h*33+c.charCodeAt(0)>>>0;const id=h.toString(36);
   T.pals=[{id,d},...T.pals.filter(p=>p.id!==id)].slice(0,30);keepT();return id;
 }
-const swapGrid=(l,k,from)=>{const n=tradeAll[k]?l.length:Math.min(l.length,60);return `<ul class="swap">${l.slice(0,n).map((c,i)=>`<li><div class="frame"><button type="button" class="pc${artOK?' pic':''}" data-i="${from+i}" aria-label="${esc(c.name)}, ${esc(c.set.name)} number ${esc(c.n)}" style="${tint(c)}"><b>${esc(c.name)}</b><span><i class="long">${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}</div><p><span>${esc(c.set.code||short(c.set))} ${esc(c.n)}</span>${esc(c.name)}</p></li>`).join('')}</ul>${n<l.length?`<button type="button" class="wide" data-more="${k}">Show all ${l.length.toLocaleString()}</button>`:''}`};
+const swapGrid=(l,k,from)=>{const n=tradeAll[k]?l.length:Math.min(l.length,60);return `<ul class="swap" data-l="${k}">${l.slice(0,n).map((c,i)=>`<li><div class="frame"><button type="button" class="pc${artOK?' pic':''}" data-i="${from+i}" aria-label="${esc(c.name)}, ${esc(c.set.name)} number ${esc(c.n)}" style="${tint(c)}"><b>${esc(c.name)}</b><span><i class="long">${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}</div><p><span>${esc(c.set.code||short(c.set))} ${esc(c.n)}</span>${esc(c.name)}</p></li>`).join('')}</ul>${n<l.length?`<button type="button" class="wide" data-more="${k}">Show all ${l.length.toLocaleString()}</button>`:''}`};
 const cardsN=n=>`${n.toLocaleString()} ${n===1?'card':'cards'}`;
+let swap=null; // cards ticked as swapped, each with 'get' or 'give'
+const paintSwap=()=>{
+  if(!swap||!$('swapbar'))return;let g=0;for(const k of swap.values())g+=k==='get';
+  for(const b of $('trade').querySelectorAll('.swap [data-i]'))b.setAttribute('aria-pressed',swap.has(hits[+b.dataset.i]));
+  $('swapsay').textContent=swap.size?`You got ${g}, gave ${swap.size-g}`:'Tap the cards you swapped';$('swapok').disabled=!swap.size;
+};
+function finishSwap(){
+  const p=T.pals.find(p=>p.id===trading),did=[],was=p.gave||[];let got=0;
+  for(const [c,k] of swap){
+    const v=k==='get'?(c.v.includes('n')?'n':c.v[0]):versionsOf(c).filter(v=>own(c,v)>T.keep).sort((a,b)=>own(c,b)-own(c,a))[0];if(!v)continue;
+    const by=k==='get'?1:-1;put(c,v,own(c,v)+by);did.push([c,v,by]);if(by>0)got++;else p.gave=[...(p.gave||[]),c.set.id+'/'+c.id];
+  }
+  swap=null;keepT();refresh();drawTrade();scrollTo(0,0);
+  $('toast').firstChild.textContent=`Trade saved: ${got} in, ${did.length-got} out`;$('toast').lastChild.textContent='Undo';$('toast').hidden=false;
+  undo=()=>{for(const [c,v,by] of did)put(c,v,own(c,v)-by);p.gave=was;keepT();drawTrade()};
+  clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,10000);
+}
 function drawTrade(){
   const box=$('trade');if(!whole||state==='loading'){if(tradeDrawn!=='wait'){tradeDrawn='wait';box.innerHTML='<h2>Trade</h2><p>Loading cards…</p>'}return}
   if(trading==='home'){
@@ -610,16 +642,20 @@ function drawTrade(){
   const ex=spares();let html,secs;
   if(own1){const w=wants();secs=[['ex','My extras',ex,'No extras yet. An extra is any version of a card you have more than you keep.'],['ne','Cards I need',w,'Nothing picked. Choose sets or collections on the trade page.']];html='<h2>My lists</h2>'}
   else{
-    const who=esc(palName(p)),theirs=inTrade(o.lists[0]),need=inTrade(o.lists[1]),needIds=new Set(need),mineSets=new Set(stock().map(c=>c.set)),any=mineSets.size>0;
+    const who=esc(palName(p)),theirs=inTrade(o.lists[0]),need=inTrade(o.lists[1]),needIds=new Set(need.filter(c=>!p.gave?.includes(c.set.id+'/'+c.id))),mineSets=new Set(stock().map(c=>c.set)),any=mineSets.size>0;
     const get=theirs.filter(c=>!owned(c)).sort((a,b)=>mineSets.has(b.set)-mineSets.has(a.set)||byRare(a,b)),give=ex.filter(c=>needIds.has(c));
     const d=new Date(DAY0+o.day*864e5);
     html=`<h2>${who==='Your friend'?'Your friend’s list':who+'’s list'}</h2><p class="soft">Made ${d.toLocaleDateString([], {month:'long',day:'numeric',timeZone:'UTC'})}. It doesn’t update by itself, so ask for a new link after a while.</p>`;
     if(any)secs=[['get',`${who} has, you need`,get,'Nothing here you don’t already have.'],['give',`You have extra, ${who==='Your friend'?'they need':who+' needs'}`,give,'None of your extras match what they need.'],['had',`${who}’s other extras`,theirs.filter(c=>owned(c)).sort(byRare),'']];
     else{html+=`<p>You have no cards saved here, so there’s nothing to match yet. If your cards are in the app on your home screen, copy this link, open the app there, and paste it under Trade.</p><button type="button" class="wide" id="tcopyin">Copy this link</button>`;secs=[['get',`${who}’s extras`,theirs.sort(byRare),'No extras on this list.'],['need',`Cards ${who} needs`,need,'']]}
   }
+  const can=!own1&&secs[0][0]==='get'&&secs.length===3&&secs.some(x=>x[2].length);if(!can)swap=null;
+  if(can&&!swap)html+='<button type="button" class="wide" id="tswap">We swapped cards</button>';
+  if(swap)html+='<p class="soft">Tick what you got and what you gave. Cards you got are added as plain when there is a plain version. To change that, open the card afterwards.</p>';
   hits=[];html+=secs.filter(x=>x[2].length||x[3]).map(([k,t,l,none])=>{const from=hits.length;hits=hits.concat(l);return `<h3>${t}</h3>${l.length?`<p class="soft">${cardsN(l.length)}</p>${swapGrid(l,k,from)}`:`<p class="soft">${none}</p>`}`}).join('');
-  if(!own1)html+=`<div class="two" style="margin-top:34px"><button type="button" class="go" data-go="trade">Send my list back</button><button type="button" id="tdrop">Delete this list</button></div>`;
-  if(html!==tradeDrawn){tradeDrawn=html;box.innerHTML=html}
+  if(swap)html+='<div id="swapbar"><span id="swapsay" role="status"></span><button type="button" id="swapno">Cancel</button><button type="button" id="swapok">Save trade</button></div>';
+  else if(!own1)html+=`<div class="two" style="margin-top:34px"><button type="button" class="go" data-go="trade">Send my list back</button><button type="button" id="tdrop">Delete this list</button></div>`;
+  if(html!==tradeDrawn){tradeDrawn=html;box.innerHTML=html}paintSwap();
 }
 function paintTrade(){ // the numbers on the trade page
   if(trading!=='home'||!$('tex'))return;
@@ -628,7 +664,7 @@ function paintTrade(){ // the numbers on the trade page
   seg('tkeep',[[1,'Keep 1'],[2,'Keep 2'],[4,'Keep 4']],T.keep);
   $('tneed').textContent=w?`${cardsN(w)} missing from what you tick here.`:'Tick the sets and collections you want to finish.';
   for(const i of['tshare','tcopy'])$(i).disabled=!e&&!w;
-  $('tpals').innerHTML=T.pals.map(p=>{const o=openTrade(p.d);if(!o)return '';const l=inTrade(o.lists[0]).filter(c=>!owned(c)).length,need=new Set(inTrade(o.lists[1])),g=spares().filter(c=>need.has(c)).length;return `<li><button type="button" data-go="trade-with-${p.id}">${esc(palName(p))}<small>Has ${l.toLocaleString()} you need, needs ${g.toLocaleString()} of your extras</small></button></li>`}).join('');
+  $('tpals').innerHTML=T.pals.map(p=>{const o=openTrade(p.d);if(!o)return '';const l=inTrade(o.lists[0]).filter(c=>!owned(c)).length,need=new Set(inTrade(o.lists[1]).filter(c=>!p.gave?.includes(c.set.id+'/'+c.id))),g=spares().filter(c=>need.has(c)).length;return `<li><button type="button" data-go="trade-with-${p.id}">${esc(palName(p))}<small>Has ${l.toLocaleString()} you need, needs ${g.toLocaleString()} of your extras</small></button></li>`}).join('');
 }
 async function shareTrade(copy){
   T.name=$('tname').value.trim().slice(0,20);keepT();const url=tradeLink(),long=url.length>1900?' It’s a long link, and some apps, like Discord, may cut it off. Ticking fewer sets makes it shorter.':'';
@@ -638,7 +674,11 @@ async function shareTrade(copy){
 $('trade').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go)go(b.dataset.go);else if(b.dataset.more){tradeAll[b.dataset.more]=1;const y=scrollY;drawTrade();scrollTo(0,y)}
+  else if(b.dataset.i&&swap){const c=hits[+b.dataset.i];swap.has(c)?swap.delete(c):swap.set(c,b.closest('.swap').dataset.l==='give'?'give':'get');paintSwap()}
   else if(b.dataset.i)open(+b.dataset.i);
+  else if(b.id==='tswap'){swap=new Map;drawTrade()}
+  else if(b.id==='swapno'){swap=null;drawTrade()}
+  else if(b.id==='swapok')finishSwap();
   else if(b.closest('#tkeep')){T.keep=+b.dataset.k;keepT();paintTrade()}
   else if(b.id==='tshare'||b.id==='tcopy')shareTrade(b.id==='tcopy');
   else if(b.id==='tcopyin'){const p=T.pals.find(p=>p.id===trading);try{await navigator.clipboard.writeText(location.origin+location.pathname+'#trade-'+p.d);b.textContent='Copied'}catch(e){b.textContent='Couldn’t copy'}}
@@ -1040,13 +1080,15 @@ $('save').onclick=async()=>{
   for(const s in wait4)flush(s);
   const d=new Date,day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
   const f=new File([backup()],`card-stock-${day}.json`,{type:'application/json'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('kept').textContent='Backup saved.'}catch(e){if(e.name!=='AbortError')$('kept').textContent='The backup didn’t save. Try again.'}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('kept').textContent='Backup saved to your downloads.';
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('kept').textContent='Backup saved.';keepK({at:Date.now(),n:stockN})}catch(e){if(e.name!=='AbortError')$('kept').textContent='The backup didn’t save. Try again.'}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('kept').textContent='Backup saved to your downloads.';keepK({at:Date.now(),n:stockN});
 };
 $('load').onclick=()=>$('file').click();
+$('nagyes').onclick=()=>$('keep').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('nagno').onclick=()=>keepK({later:Date.now()+14*864e5});
 $('file').onchange=async()=>{
   const f=$('file').files[0];$('file').value='';if(!f)return;
-  try{$('kept').textContent=bringIn(JSON.parse(await f.text()))}catch(e){$('kept').textContent='That file isn’t a card finder backup.'}
+  try{$('kept').textContent=bringIn(JSON.parse(await f.text()))}catch(e){$('kept').textContent='That file isn’t a Dexo backup.'}
 };
 function bringIn(d){
     if(d.app!=='pokemon-card-finder'||!d.stock||typeof d.stock!=='object')throw 0;
@@ -1070,6 +1112,7 @@ if(CLIENT_ID&&!window.claude){
   const keepD=()=>{try{localStorage.setItem('card-drive',JSON.stringify(D))}catch(e){}};
   const live=()=>key&&key.until>Date.now()+60000;
   const all=backup;
+  driveIs=()=>D.on?D.ask&&waiting()?'ask':'on':'';
   const mark=t=>{let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=h*33^c;g=g*31^c}return (h>>>0).toString(36)+(g>>>0).toString(36)+t.length};
   const waiting=()=>mark(all())!==D.sent;
   const count=st=>{let n=0;for(const a of Object.values(st||{}))for(const b of Object.values(a||{}))for(const q of Object.values(b||{}))n+=q>0?q:0;return n};
@@ -1123,7 +1166,7 @@ if(CLIENT_ID&&!window.claude){
     finally{running=false;show();if(again){again=false;sync()}}
   }
   function show(){
-    $('drive').hidden=false;
+    $('drive').hidden=false;nag(stockN);
     const b=(id,t,c='')=>`<button type="button" data-d="${id}"${c?` class="${c}"`:''}>${t}</button>`;
     $('byhand').textContent=D.on?'You can also save a backup file yourself.':'Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.';
     let t,a;
