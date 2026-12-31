@@ -32,6 +32,10 @@ Used for the names, types, attacks and rarities of sets up to Delta Reign (Novem
 
 Loaded from TCGdex and Scrydex when the app runs. They are not stored in this repository.
 
+## Fonts
+
+Figtree and Bagel Fat One, SIL Open Font License 1.1. The licences are in fonts/LICENSE.txt.
+
 ## Pokémon
 
 Pokémon, card names and card artwork belong to Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is an unofficial fan project.

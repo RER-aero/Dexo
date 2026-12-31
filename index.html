@@ -6,8 +6,11 @@
 <meta name="theme-color" content="#212c50">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Dexo">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;600;700&display=swap">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://assets.tcgdex.net">
 <style>
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2C5,U+2C7-2D9,U+1E80-1EF3}
+@font-face{font-family:"Bagel Fat One";font-display:swap;src:url(fonts/bagel.woff2) format("woff2")}
 :root{--blue:#212c50;--deep:#2e3b66;--ink:#151c36;--sun:#ffd166;--paper:#eef0f6;--fat:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--blue)}
@@ -267,6 +270,7 @@ if(/[#&]state=drive-/.test(location.hash)){
 }
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9/δ★]+/g,' ').trim();
+const once=f=>{const m=new Map;return x=>{let y=m.get(x);if(y===undefined)m.set(x,y=f(x));return y}}; // names and artists repeat a lot across cards
 const num=s=>s.toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
 const INK='#0e1240';
 const COL={Grass:['#2f8a3c','#fff'],Fire:['#dd3f1c','#fff'],Water:['#1878c2','#fff'],Lightning:['#ffd02b',INK],Psychic:['#8a3fa3','#fff'],Fighting:['#a34b1c','#fff'],Darkness:['#2b2840','#fff'],Metal:['#b4bec9',INK],Fairy:['#d3408a','#fff'],Dragon:['#806a10','#fff'],Colorless:['#e6e0d4',INK],Trainer:['#cfe0ff',INK],Energy:['#f3eaff',INK]};
@@ -290,7 +294,10 @@ const saved={},wait4={},busy={},timers={};let ref=null,state='loading';
 const local=()=>{try{return JSON.parse(localStorage.getItem('card-stock')||'{}')}catch(e){return {}}};
 const own=(c,v)=>wait4[c.set.id]?.[c.id]?.[v]??busy[c.set.id]?.[c.id]?.[v]??saved[c.set.id]?.[c.id]?.[v]??0;
 const versionsOf=c=>{const k=new Set([...c.v,...c.stamps]);for(const o of[saved,busy,wait4])for(const v in o[c.set.id]?.[c.id]||{})if(own(c,v)>0)k.add(v);return [...k]};
-const owned=(c,b)=>{let n=0;for(const v of versionsOf(c))if(!b||v[0]===b)n+=own(c,v);return n};
+const owned=(c,b)=>{
+  const s=c.set.id,k=c.id;let n=0;
+  if(!wait4[s]?.[k]&&!busy[s]?.[k]){const d=saved[s]?.[k];if(d)for(const v in d)if(!b||v[0]===b)n+=d[v];return n} // nearly every card, nearly always
+  for(const v of versionsOf(c))if(!b||v[0]===b)n+=own(c,v);return n};
 const mix=(a,b)=>{const o={...a};for(const n in b)o[n]={...o[n],...b[n]};return o};
 function put(c,v,n){
   if(state!=='ready')return;
@@ -827,8 +834,8 @@ async function start(kept){
     if(wd)worlds=wd;dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
     drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),league:x[14]==='isleague',stamps:x[14]&&x[14]!=='isleague'?x[14].split(',').map(d=>'x:'+d):[]}));
-    const take=(l,from)=>{const a=pack(l,from);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);c.mons=c.k==='P'?monsIn(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
+    const norm1=once(norm),art1=once(x=>norm(x).replace(/[/]/g,' ')),name1=once(x=>norm1(x).replace('porygon z','porygonz').replace(/\//g,' ')),mons1=once(monsIn),pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:name1(x[2]),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:art1(x[8]),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),league:x[14]==='isleague',stamps:x[14]&&x[14]!=='isleague'?x[14].split(',').map(d=>'x:'+d):[]}));
+    const used=new Set,take=(l,from)=>{const a=pack(l,from);for(const c of a){let l=byId.get(c.set.id);if(!l)byId.set(c.set.id,l=[]);c.id=used.has(c.set.id+'/'+c.n)?c.pid:c.n;used.add(c.set.id+'/'+c.id);l.push(c);c.mons=c.k==='P'?mons1(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);take(await last,jaFrom);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
@@ -1296,9 +1303,9 @@ if(CLIENT_ID&&!window.claude){
 if(!window.claude){
   navigator.storage?.persist?.().catch(()=>{});
   addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-pins'){readPins();drawPins()}if(e.key==='card-places'){readPlaces();drawScanTo();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{
+  if('serviceWorker' in navigator)(async()=>{for(let i=0;i<100&&!whole&&!failed&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,200));return navigator.serviceWorker.register('sw.js').then(r=>{
     if(r.waiting&&navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});r.waiting.postMessage('update')}
-  }).catch(()=>{});
+  })})().catch(()=>{});
 }
 // Pictures load only where the page may reach the picture site; otherwise the coloured cards stay
 const probe=new Image;probe.onload=()=>{artOK=true;document.body.classList.add('art');if(cards&&!$('cards').hidden)find(true);else refresh()};probe.onerror=()=>{probe.onerror=null;probe.src='https://images.scrydex.com/pokemon/base1-58/small'};probe.src='https://assets.tcgdex.net/en/base/base1/58/low.webp';

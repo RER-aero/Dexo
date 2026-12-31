@@ -20,8 +20,8 @@ Then open http://localhost:8000.
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card, used for scanning
 - `privacy.html`: what the app does with your data
-- `sw.js`: makes it open offline. Change `VERSION` in it every time you change the app, or phones keep the old copy
-- `tools/refresh.sh`: run it when a new set comes out. It adds the set to the card list and the scanner, and updates `VERSION` for you. It needs Node, and Python with Pillow. Then commit and push the changes
+- `sw.js`: makes it open offline. Run `python3 tools/release.py` every time you change the app, or phones keep the old copy. Phones then download only the files that changed
+- `tools/refresh.sh`: run it when a new set comes out. It adds the set to the card list and the scanner, and updates `sw.js` for you. It needs Node, and Python with Pillow. Then commit and push the changes
 
 Your stock and photos stay in your browser. Photos are matched on the phone and never uploaded. Use "Save a backup" on the home screen to keep a copy.
 
