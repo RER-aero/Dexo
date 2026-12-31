@@ -15,7 +15,7 @@ Then open http://localhost:8000.
 - `index.html`: the whole app
 - `sets.json`, `cards-new.json`, `cards-old.json`: the card list (14 newest sets, then the rest)
 - `sets-ja.json`, `cards-ja.json`, `scan-cards-ja.json`, `scan-cards-ja.bin`, `scan-art-ja.bin`: the same for Japanese cards. `tools/japanese` holds the scripts that made them
-- `worlds.json`: which cards were in the signed World Championship decks of 2022 to 2025, made by `tools/4-worlds.py`
+- `worlds.json`: which cards were in the signed World Championship decks of 2019 to 2025, made by `tools/4-worlds.py`
 - `dex.json`: the names of all 1,025 Pokémon in National Pokédex order
 - `scan-worker.js`: recognises a card photo, entirely on the phone
 - `scan-cards.json`, `scan-cards.bin`, `scan-art.bin`: tiny fingerprints of each card, used for scanning

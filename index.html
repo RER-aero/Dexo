@@ -878,7 +878,7 @@ function drawVars(s){
     for(const base of bases)for(const c of [...(copies(base.set.id)&&reprints(base).length?[base]:[]),...reprints(base)])if(!s.pack||c.set.id===s.pack)add(c,'');
     if(!s.pack)for(const base of bases)for(const v of base.stamps)add(base,v);
     // one button for signed World Championship copies, opening into the players when there are several; the deck picked last comes first
-    const signed=s.pack?[]:bases.flatMap(b=>b.worlds.map(v=>[b,v])),last=lastDeck();signed.sort((a,b)=>(b[1]===last)-(a[1]===last)||b[1].slice(2,5).localeCompare(a[1].slice(2,5)));
+    const signed=s.pack?[]:bases.flatMap(b=>b.worlds.map(v=>[b,v])).filter((x,i,l)=>l.findIndex(y=>y[1]===x[1])===i),last=lastDeck();signed.sort((a,b)=>(b[1]===last)-(a[1]===last)||b[1].slice(2,5).localeCompare(a[1].slice(2,5)));
     if(s.signed)varList=signed;else if(signed.length){
       // going through a signed deck: that deck's button leads, so each card is one tap
       const run=shots.find(x=>x!==s&&x.state==='done')?.v,on=run===last&&signed[0][1]===last,l=signed.length===1?[signed[0]]:on?[signed[0],[signed[0][0],'signed']]:[[signed[0][0],'signed']];
