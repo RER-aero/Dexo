@@ -161,7 +161,7 @@ dialog{overscroll-behavior:contain}
 @keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.8)}}
 #vars button{flex:none;width:76px;padding:0;background:none;color:#fff;font:700 12px/1.2 Figtree,sans-serif;text-align:center}
 #vars i,.burst i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 4px;border-radius:50%;background:#fff center/cover no-repeat;color:var(--ink);font:800 15px/1 Figtree,sans-serif;box-shadow:0 0 0 2px #fff}
-#vars i.whole,.burst i.whole{background-size:74%}#vars i.art,.burst i.art{background-size:172%;background-position:50% 19%}
+#vars i.whole,.burst i.whole{background-size:74%}#vars i.league,.burst i.league{background-size:460%;background-position:92% 41%}#vars i.art,.burst i.art{background-size:172%;background-position:50% 19%}
 .shead{position:absolute;z-index:1;inset:0 0 auto;display:flex;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px}
 .shead button{flex:none;width:48px;height:48px;border-radius:50%;background:#151c36e6;display:grid;place-items:center;padding:0}
 #scanset{flex:1;height:48px;border:0;border-radius:24px;background:#151c36e6;color:#fff;font:600 16px Figtree,sans-serif;padding:0 14px;text-overflow:ellipsis}
@@ -721,7 +721,7 @@ async function start(kept){
     if(wd)worlds=wd;dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
     drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
+    const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),league:x[14]==='isleague',stamps:x[14]&&x[14]!=='isleague'?x[14].split(',').map(d=>'x:'+d):[]}));
     const take=(l,from)=>{const a=pack(l,from);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);c.mons=c.k==='P'?monsIn(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);take(await last,jaFrom);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
@@ -854,10 +854,12 @@ function face(k,id){ // a round picture of the Pokémon on the stamp, cut from o
   return faces.get(k);
 }
 const SIGNED='<svg viewBox="0 0 40 40" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25c4-3 8-11 7-15-1-3-4 1-4 7s1 9 3 9 3-6 5-6 0 5 2 5 3-6 5-6 0 6 3 5 3-3 7-4"/><path d="M8 32h24" stroke-width="1.600" opacity=".5"/></svg>';
+// the League stamp itself, cut from a picture of a stamped card
+const LEAGUE=t=>['https://assets.tcgdex.net/en/xy/xy9/2/low.webp','league',t];
 const lastDeck=()=>{try{return localStorage.getItem('card-deck')||''}catch(e){return ''}};
 function stampOf(c,v){ // [round picture, how it sits, words]
   const w=worlds.decks[v?.slice(2)];if(w)return ['','sign',`${w[1]} ’${String(w[0]).slice(2)}`];
-  if(v){const k=v.slice(2);return k==='pikachu'?['pikachu.png','whole','Pikachu']:[face(k),'art',k[0].toUpperCase()+k.slice(1)]}
+  if(v){const k=v.slice(2);if(k==='league')return LEAGUE('League');return k==='pikachu'?['pikachu.png','whole','Pikachu']:[face(k),'art',k[0].toUpperCase()+k.slice(1)]}
   const id=c.set.id,y=c.set.date.slice(2,4);
   if(/^tot/.test(id))return ['pumpkin.png','whole',`Trick or Trade ’${y}`];
   if(/^tk/.test(id)){const n=c.set.name.replace(/.*Trainer Kit (2 )?/,'');return n==='Pikachu Libre'?['pikachu.png','whole',`${n} ${c.n}`]:[face(norm(n),id),'art',`${n} ${c.n}`]}
@@ -888,7 +890,7 @@ function drawVars(s){
     const n={};for(const [c,v] of varList)if(v)(n[v]??=new Set).add(c);for(const x of varList)x[3]=!!x[1]&&x[1]!=='signed'&&n[x[1]].size>1;
   }
   if(varOf!==s)varAt=performance.now();varOf=s;box.className='';box.hidden=!varList.length;
-  box.innerHTML=varList.map(([c,v,plain,both],i)=>{const [src,how,t0]=plain?['','',`No stamp, ${c.n}`]:v==='signed'?['','sign',varList.some(x=>worlds.decks[x[1].slice(2)])?'Other signed':'Signed, Worlds']:stampOf(c,v),t=both?`${t0} ${c.set.code}`:t0;return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':how==='sign'?SIGNED:plain?esc(c.set.code||short(c.set).slice(0,3)):'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
+  box.innerHTML=varList.map(([c,v,plain,both],i)=>{const [src,how,t0]=plain?c.league?LEAGUE(`League ${c.n}`):['','',`No stamp, ${c.n}`]:v==='signed'?['','sign',varList.some(x=>worlds.decks[x[1].slice(2)])?'Other signed':'Signed, Worlds']:stampOf(c,v),t=both?`${t0} ${c.set.code}`:t0;return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':how==='sign'?SIGNED:plain?esc(c.set.code||short(c.set).slice(0,3)):'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
 }
 function burst(i){ // swells, then bursts like a bubble: a ring and a few drops fly out
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!i.animate)return;
