@@ -156,7 +156,7 @@ dialog{overscroll-behavior:contain}
 #guide{position:absolute;left:50%;top:calc(50% + 30px);transform:translate(-50%,-50%);height:min(80%,calc(100% - 96px));aspect-ratio:250/349;max-width:84%;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px #0d122680}
 #guide.snap{animation:snap .16s}@keyframes snap{from{background:#fff}}
 #say{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:5px 14px;border-radius:18px;background:#151c36e6;text-align:center;font-weight:700;font-size:15px}#say:empty{display:none}
-#vars{position:absolute;z-index:1;left:50%;bottom:46px;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100% - 20px);padding:8px 6px 6px;border-radius:22px;background:#151c36e6;overflow-x:auto;scrollbar-width:none;animation:pop .22s cubic-bezier(.22,1,.36,1);transition:opacity .4s ease;touch-action:manipulation}#vars.fade{opacity:0}#vars.gone{opacity:0;pointer-events:none;transition-duration:.14s}#vars button:active i{transform:scale(.92)}
+#vars{position:absolute;z-index:1;left:50%;bottom:46px;transform:translateX(-50%);display:flex;align-items:flex-start;gap:4px;max-width:calc(100% - 20px);padding:8px 6px 6px;border-radius:22px;background:#151c36e6;overflow-x:auto;scrollbar-width:none;animation:pop .22s cubic-bezier(.22,1,.36,1);transition:opacity .4s ease;touch-action:manipulation}#vars.fade{opacity:0}#vars.gone{opacity:0;pointer-events:none;transition-duration:.14s}#vars button:active i{transform:scale(.92)}
 .burst{position:absolute;z-index:2;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none}.burst>*{position:absolute;inset:0;border-radius:50%}.burst .ring{border:3px solid #fff}.burst .dot{inset:auto;left:50%;top:50%;width:9px;height:9px;margin:-4.500px;background:var(--sun)}.burst .dot:nth-child(odd){background:#fff;width:6px;height:6px;margin:-3px}
 @keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.8)}}
 #vars button{flex:none;width:76px;padding:0;background:none;color:#fff;font:700 12px/1.2 Figtree,sans-serif;text-align:center}
@@ -187,7 +187,7 @@ dialog{overscroll-behavior:contain}
 .opts button{padding:0 0 8px;background:#e6e9f4;border-radius:9px;overflow:hidden;font-size:13px;line-height:1.25;font-weight:600;display:flex;flex-direction:column}
 .opts [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .opts img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block;background:#cdd3e6;margin-bottom:6px}.opts span{padding:0 6px}
-#fix .seg{background:#e6e9f4;flex-wrap:wrap;margin-bottom:16px}#fix .seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#fix select{display:block;width:100%;height:50px;border:0;border-radius:25px;padding:0 16px;margin-bottom:16px;background:#e6e9f4;color:var(--ink);font:600 16px Figtree,sans-serif}#fix .seg{background:#e6e9f4;flex-wrap:wrap;margin-bottom:16px}#fix .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 .rar{position:absolute;left:7px;bottom:7px;height:22px;min-width:22px;padding:0 5px;border-radius:11px;background:#fff;color:#16181f;display:flex;align-items:center;justify-content:center;gap:1px;font:800 12px/1 Figtree,sans-serif;pointer-events:none;box-shadow:0 0 0 1.5px #0e124066}
 .pc:not(.pic)~.rar{bottom:48px}.rar svg{display:block;height:14px;width:auto}.rar img{display:block;height:17px;width:auto}dd .rar{position:static;display:inline-flex;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1.5px #0e124033}
 /* Card art, where the page is allowed to load it */
@@ -268,8 +268,10 @@ const paint=([a,b])=>`--c:${a};--t:${b}`,tint=c=>paint(COL[c.types[0]]||COL[c.ki
 const BASE={n:'Plain',h:'Holo',r:'Reverse holo',x:'Other version'};
 const FOIL={'1st':'1st edition',shadowless:'shadowless',pokeball:'Poké Ball',masterball:'Master Ball',greatball:'Great Ball',loveball:'Love Ball',friendball:'Friend Ball',quickball:'Quick Ball',duskball:'Dusk Ball','team-rocket':'Team Rocket',energy:'energy',cosmos:'cosmos','cracked-ice':'cracked ice',firework:'firework','player-reward':'player reward','professor-program':'professor program'};
 // x:charizard and the like: the same card from a Battle Academy box, stamped with its deck's Pokémon
-const vname=v=>{const [b,f]=v.split(':');if(b==='x'&&f)return f[0].toUpperCase()+f.slice(1)+' stamp';return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
-
+// x:w24cifuentes and the like: a replica from that player's World Championship deck, signed on the picture. {deck: [year, player]}
+let worlds={decks:{},cards:{}};
+const vname=v=>{const [b,f]=v.split(':'),w=worlds.decks[f];if(b==='x'&&w)return `Worlds ${w[0]}, ${w[1]}`;if(b==='x'&&f)return f[0].toUpperCase()+f.slice(1)+' stamp';return (BASE[b]||'Other version')+(f?', '+(FOIL[f]||f):'')};
+const vsay=v=>v.startsWith('x:')?vname(v):vname(v).toLowerCase();
 // Stock: one record per set, {cards:{id:{version:count}}}. The id is the card's number, except when an earlier card in the set already has that number. Edits show at once and save shortly after.
 let changed=()=>{}; // Drive backup listens here
 const saved={},wait4={},busy={},timers={};let ref=null,state='loading';
@@ -419,7 +421,7 @@ function add(c){
   if(!v)return false;
   const was=own(c,v);put(c,v,was+1);
   undo=()=>put(c,v,own(c,v)-1);
-  $('toast').firstChild.textContent=`${c.name}, ${vname(v).toLowerCase()}: ${was+1}`;$('toast').lastChild.textContent='Undo';$('toast').hidden=false;
+  $('toast').firstChild.textContent=`${c.name}, ${vsay(v)}: ${was+1}`;$('toast').lastChild.textContent='Undo';$('toast').hidden=false;
   clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000);
   return true;
 }
@@ -697,7 +699,7 @@ document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')retu
 function open(i){
   at=i;const c=hits[i];
   const rows=[['Set',`${short(c.set)} (${c.set.ja?'Japanese, ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',rare(c)==='MEGA_ATTACK_RARE'?'Mega Attack Rare':rare(c)],['Artist',c.artist]].filter(r=>r[1]);
-  const url=big(c),vs=versionsOf(c),more4=['n','h','r','x'].filter(v=>!vs.includes(v));
+  const url=big(c),vs=versionsOf(c),more4=['n','h','r',...c.worlds,'x'].filter(v=>!vs.includes(v));
   const line=v=>`<li data-v="${esc(v)}"><span>${esc(vname(v))}</span><span class="count"><button type="button" data-d="-1" aria-label="Remove one ${esc(vname(v))}">−</button><output>0</output><button type="button" data-d="1" aria-label="Add one ${esc(vname(v))}">+</button></span></li>`;
   $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}</ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Rarity'?mark(c):''}${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0;
@@ -714,12 +716,12 @@ async function get(f,size){
 async function start(kept){
   const first=get('cards-new.json',238240),later=get('cards-old.json'),last=get('cards-ja.json');first.catch(()=>{});later.catch(()=>{});last.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
-    const [en,ja,mons]=await Promise.all([get('sets.json'),get('sets-ja.json'),get('dex.json').catch(()=>[])]),jaFrom=en.length;
+    const [en,ja,mons,wd]=await Promise.all([get('sets.json'),get('sets-ja.json'),get('dex.json').catch(()=>[]),get('worlds.json').catch(()=>null)]),jaFrom=en.length;
     sets=[...en,...ja].map((x,i)=>({ja:i>=jaFrom,src:x[7],id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]==='Base'?'Base Set':x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
-    dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
+    if(wd)worlds=wd;dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
     drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
-    const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
+    const pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:norm(x[2]).replace('porygon z','porygonz').replace(/\//g,' '),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:norm(x[8]).replace(/[/]/g,' '),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),stamps:x[14]?x[14].split(',').map(d=>'x:'+d):[]}));
     const take=(l,from)=>{const a=pack(l,from);for(const c of a){if(!byId.has(c.set.id))byId.set(c.set.id,[]);const l=byId.get(c.set.id);c.id=l.some(o=>o.id===c.n)?c.pid:c.n;l.push(c);c.mons=c.k==='P'?monsIn(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
     const more2=await later;take(more2);take(await last,jaFrom);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
@@ -823,6 +825,7 @@ function modes(){
   const l=[['n','Plain'],['r','Reverse'],['h','Holo']];if(stream)l.unshift(['auto','Auto']);
   seg('smode',l,auto?'auto':add1);
 }
+const bare=c=>c.name.replace(/ \(.*/,''); // some sets print who a Supporter shows: "Professor's Research (Professor Turo)"
 function settle(s,m){
   if(s.pack){
     const l=[];for(const [a,b,v] of m.hits){const c=card(a,b);for(const r of c?[c,...reprints(c)]:[])if(r.set.id===s.pack&&!l.some(x=>x[1]===r.id))l.push([r.set.id,r.id,v])}
@@ -834,14 +837,14 @@ function settle(s,m){
   s.hits=[...new Set(s.hits.flatMap((c,i)=>i<2?[c,...reprints(c),...(original(c)?[original(c)]:[])]:[c]))];
   const c=s.hits[0],double=c&&reprints(c).some(x=>x.set.id===c.set.id); // trainer kits repeat a card under several numbers, so ask which
   // Sets reuse pictures, so a close second may be the real card: its stamps are offered as well, and when it's a tie, so are the cards themselves
-  s.alike=top&&top[2]>=.6&&c?[...new Set([c,...m.hits.filter(h=>h[2]>=Math.max(.6,top[2]-.12)).map(h=>card(h[0],h[1]))].filter(x=>x&&x.name===c.name))].slice(0,6):[];
+  s.alike=top&&top[2]>=.6&&c?[...new Set([c,...m.hits.filter(h=>h[2]>=Math.max(.6,top[2]-.1)).map(h=>card(h[0],h[1]))].filter(x=>x&&bare(x)===bare(c)))].slice(0,6):[];
   s.tie=!sure&&s.alike.length>1&&!!next&&top[2]-next[2]<.015&&s.alike.includes(card(next[0],next[1]))&&(!all||top[2]>=all[2]-.02);
   s.twin=!!(sure&&double)||s.tie;s.seen=[shine(m.foil),m.look];
   if(sure&&!double&&c&&state==='ready'){
     const v=version(c,shine(m.foil),m.look,s.lit);
     if(v)answer(s,c,v);else{s.state='ask';s.guess=c;navigator.vibrate?.([30,50,30]);say(`${c.name}: check which version`)}
   }
-  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.tie?`${c.name}: tap its set or stamp`:s.twin?`${c.name}: tap the number it has`:s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
+  else{s.state='ask';s.blank=!top||top[2]<.45;navigator.vibrate?.([30,50,30]);say(s.tie?`${bare(c)}: tap its set or stamp`:s.twin?`${c.name}: tap the number it has`:s.blank?'Couldn’t read that one. Try again or tap Check':'Not sure which card. Keep going, check it later')}
   drawShot(s);drawVars(s);
 }
 // Prints that only differ by a small stamp look the same to the scanner, so the last card's possible stamps wait as big round buttons over the camera
@@ -850,7 +853,10 @@ function face(k,id){ // a round picture of the Pokémon on the stamp, cut from o
   if(!faces.has(k)){const ok=c=>c.k==='P'&&c.img&&!c.set.ja,l=cards.filter(c=>ok(c)&&c.key===k);const c=(id&&(byId.get(id)||[]).find(c=>ok(c)&&c.key.includes(k)))||l.find(c=>/^(Common|Uncommon|Rare|Rare Holo)$/.test(c.rarity))||l[0]||cards.find(c=>ok(c)&&c.key.includes(k));if(!c)return '';faces.set(k,`https://assets.tcgdex.net/${where(c)}/low.webp`)}
   return faces.get(k);
 }
+const SIGNED='<svg viewBox="0 0 40 40" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25c4-3 8-11 7-15-1-3-4 1-4 7s1 9 3 9 3-6 5-6 0 5 2 5 3-6 5-6 0 6 3 5 3-3 7-4"/><path d="M8 32h24" stroke-width="1.600" opacity=".5"/></svg>';
+const lastDeck=()=>{try{return localStorage.getItem('card-deck')||''}catch(e){return ''}};
 function stampOf(c,v){ // [round picture, how it sits, words]
+  const w=worlds.decks[v?.slice(2)];if(w)return ['','sign',`${w[1]} ’${String(w[0]).slice(2)}`];
   if(v){const k=v.slice(2);return k==='pikachu'?['pikachu.png','whole','Pikachu']:[face(k),'art',k[0].toUpperCase()+k.slice(1)]}
   const id=c.set.id,y=c.set.date.slice(2,4);
   if(/^tot/.test(id))return ['pumpkin.png','whole',`Trick or Trade ’${y}`];
@@ -871,11 +877,18 @@ function drawVars(s){
     if(s.tie&&!s.card)for(const c of s.alike)add(c,'',true);
     for(const base of bases)for(const c of [...(copies(base.set.id)&&reprints(base).length?[base]:[]),...reprints(base)])if(!s.pack||c.set.id===s.pack)add(c,'');
     if(!s.pack)for(const base of bases)for(const v of base.stamps)add(base,v);
+    // one button for signed World Championship copies, opening into the players when there are several; the deck picked last comes first
+    const signed=s.pack?[]:bases.flatMap(b=>b.worlds.map(v=>[b,v])),last=lastDeck();signed.sort((a,b)=>(b[1]===last)-(a[1]===last)||b[1].slice(2,5).localeCompare(a[1].slice(2,5)));
+    if(s.signed)varList=signed;else if(signed.length){
+      // going through a signed deck: that deck's button leads, so each card is one tap
+      const run=shots.find(x=>x!==s&&x.state==='done')?.v,on=run===last&&signed[0][1]===last,l=signed.length===1?[signed[0]]:on?[signed[0],[signed[0][0],'signed']]:[[signed[0][0],'signed']];
+      if(on)varList.unshift(l.shift());varList.push(...l);
+    }
     // the same stamp on two sets' cards: say which set
-    const n={};for(const [c,v] of varList)if(v)(n[v]??=new Set).add(c);for(const x of varList)x[3]=x[1]&&n[x[1]].size>1;
+    const n={};for(const [c,v] of varList)if(v)(n[v]??=new Set).add(c);for(const x of varList)x[3]=!!x[1]&&x[1]!=='signed'&&n[x[1]].size>1;
   }
   if(varOf!==s)varAt=performance.now();varOf=s;box.className='';box.hidden=!varList.length;
-  box.innerHTML=varList.map(([c,v,plain,both],i)=>{const [src,how,t0]=plain?['','',`No stamp, ${c.n}`]:stampOf(c,v),t=both?`${t0} ${c.set.code}`:t0;return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':plain?esc(c.set.code||short(c.set).slice(0,3)):'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
+  box.innerHTML=varList.map(([c,v,plain,both],i)=>{const [src,how,t0]=plain?['','',`No stamp, ${c.n}`]:v==='signed'?['','sign',varList.some(x=>worlds.decks[x[1].slice(2)])?'Other signed':'Signed, Worlds']:stampOf(c,v),t=both?`${t0} ${c.set.code}`:t0;return `<button type="button" data-i="${i}"><i class="${how}"${src?` style="background-image:url(${src})"`:''}>${src?'':how==='sign'?SIGNED:plain?esc(c.set.code||short(c.set).slice(0,3)):'McD'}</i>${esc(t)}</button>`}).join('');box.scrollLeft=0;fadeVars();
 }
 function burst(i){ // swells, then bursts like a bubble: a ring and a few drops fly out
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!i.animate)return;
@@ -890,7 +903,9 @@ function burst(i){ // swells, then bursts like a bubble: a ring and a few drops 
 }
 $('vars').addEventListener('click',e=>{
   const b=e.target.closest('button'),s=varOf;if(!b||!s||s.past||performance.now()-varAt<350)return; // a new card just took this one's place: that tap was meant for the last
-  const [c,v,plain]=varList[b.dataset.i],box=$('vars'),i=b.querySelector('i');s.past=true;clearTimeout(varTimer);burst(i);navigator.vibrate?.(12);
+  const [c,v,plain]=varList[b.dataset.i],box=$('vars'),i=b.querySelector('i');if(v==='signed'){s.signed=true;drawVars(s);say('Whose signature? The year is on the back');return}
+  if(worlds.decks[v.slice(2)])try{localStorage.setItem('card-deck',v)}catch(e){}
+  s.past=true;clearTimeout(varTimer);burst(i);navigator.vibrate?.(12);
   i.style.visibility='hidden';box.classList.remove('fade');box.classList.add('gone');setTimeout(()=>{if(varOf===s)box.hidden=true},150);
   const w=plain?version(c,...s.seen,s.lit):v||(s.v&&c.v.includes(s.v)?s.v:'');
   if(plain&&!w){s.guess=c;s.twin=s.tie=false;say(`${c.name}: check which version`)}
@@ -909,7 +924,7 @@ $('undo').addEventListener('click',()=>{if(shots[0])drop(shots[0])});
 function answer(s,c,v){ // counts the card, taking back an earlier answer for the same photo
   if(s.card)put(s.card,s.v,own(s.card,s.v)-1);
   s.card=c;s.v=v||pick(c)||c.v[0];s.state='done';put(c,s.v,own(c,s.v)+1);
-  s.fresh=owned(c)===1;sayCard(s,vname(s.v).toLowerCase());
+  s.fresh=owned(c)===1;sayCard(s,vsay(s.v));
 }
 function drawShot(s){
   if(!s.li){s.li=document.createElement('li');s.li.innerHTML='<button type="button"><span></span></button>';s.li.firstChild.prepend(s.pic);s.li.firstChild.onclick=()=>openFix(s);$('shots').prepend(s.li);$('shots').scrollLeft=0}
@@ -964,10 +979,11 @@ function openScan(){
 function openFix(s){
   if(s.state==='busy')return;fixing=s;
   const known=s.card||s.guess,vs=known?versionsOf(known):[];for(const v of['n','r','h'])if(known&&!vs.some(x=>x[0]===v))vs.push(v);
-  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}<div class="opts">${s.hits.slice(0,15).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
+  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}${known?.worlds.length?`<select id="fixworld" aria-label="World Championship deck"><option value="">Signed World Championship copy…</option>${known.worlds.map(v=>`<option value="${esc(v)}"${s.card&&v===s.v?' selected':''}>${esc(vname(v))}</option>`).join('')}</select>`:''}<div class="opts">${s.hits.slice(0,15).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
   const p=document.createElement('canvas');p.width=310;p.height=433;p.getContext('2d').drawImage(s.pic,0,0);$('fix').querySelector('.row').append(p);
   if(!$('fix').open)$('fix').showModal();
 }
+$('fix').addEventListener('change',e=>{if(e.target.id!=='fixworld'||!e.target.value)return;const s=fixing,asked=s.state==='ask';answer(s,s.card||s.guess,e.target.value);drawShot(s);if(varOf===s)drawVars(s);asked?nextFix():openFix(s)});
 function nextFix(){const s=shots.findLast(x=>x.state==='ask');if(s)openFix(s);else $('fix').close()}
 $('fix').addEventListener('click',e=>{
   const b=e.target.closest('button'),s=fixing;if(e.target===$('fix')||b?.classList.contains('shut')){$('fix').close();return}if(!b)return;
