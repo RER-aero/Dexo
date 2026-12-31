@@ -135,8 +135,8 @@ dialog{overscroll-behavior:contain}
 .top .x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;background:#0000002e;display:grid;place-items:center;padding:0}
 .top h2{flex:1}.top{align-items:center}
 @media(max-width:679px){
- .top{padding-top:26px}#fix .body,#make .body,#pickcol .body{padding-top:30px}
- .top::before,#fix::before,#make::before,#pickcol::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:currentColor;opacity:.4}
+ .top{padding-top:26px}#fix .body,#make .body,#pickcol .body,#report .body{padding-top:30px}
+ .top::before,#fix::before,#make::before,#pickcol::before,#report::before{content:"";position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:currentColor;opacity:.4}
 }
 /* My collections */
 .kit{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
@@ -213,6 +213,9 @@ dialog{overscroll-behavior:contain}
 #drive{margin-bottom:22px}#drive .main{grid-column:1/-1}#keep{padding-top:40px;max-width:560px}#keep h2{font-size:24px}#keep .act button{border:0}body:not(.home) #keep{display:none}
 #end{height:1px}
 .go{min-height:52px;padding:0 24px;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:700}
+#bug{min-height:48px;margin-bottom:12px;padding:0 20px;border-radius:24px;background:var(--deep);color:#fff;font-size:16px;font-weight:700}.wrong{display:block;min-height:44px;margin:6px auto 0;padding:0 14px;background:none;color:#4a5078;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#report h2{font-size:24px;padding-bottom:6px}#report p{margin:0 0 14px}#report .small{font-size:14px;color:#5c6190;margin-top:12px}#report .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}#report .chips button{min-height:44px;padding:0 16px;border-radius:22px;background:#e6e9f4;font-weight:600}#report .chips [aria-pressed=true]{background:var(--ink);color:#fff}
+#report textarea{display:block;width:100%;min-height:84px;padding:12px 14px;border:2px solid #aab2cf;border-radius:12px;background:#fff;color:var(--ink);font:500 17px/1.4 Figtree,sans-serif;resize:vertical}#report label{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-weight:600}#report label input{width:22px;height:22px;accent-color:var(--ink)}#report label canvas{height:56px;width:auto;border-radius:4px}#report .act{margin-top:10px}#report .act [data-git]{grid-column:1/-1}
 footer{font-size:14px;padding-block:40px 28px;color:#c9d0e6}
 
 #dock{display:none}
@@ -246,7 +249,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 <section id="trade" hidden></section>
 <section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select><select id="inplace" aria-label="Place"></select></div><div id="tools" hidden><button type="button" data-go="stats">My stats</button><button type="button" id="putall">Put in a place</button><button type="button" id="pname" hidden>Rename place</button><button type="button" id="pdel" hidden>Delete place</button></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
-<footer>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
+<footer><button type="button" id="bug">Something’s wrong? Tell us</button><br>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="byrare" type="button" hidden>Rarity</button><button class="alt" id="dockstock" type="button">My stock</button></div>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <dialog id="scan" aria-label="Scan cards">
@@ -260,6 +263,7 @@ dialog :focus-visible{outline-color:var(--ink)}
 <dialog id="pickcol" aria-labelledby="pch"></dialog>
 <dialog id="fix" aria-labelledby="fixt"></dialog>
 <dialog id="card" aria-labelledby="cname"></dialog>
+<dialog id="report" aria-labelledby="rph"></dialog>
 <script>
 {
 // Coming back from Google's sign-in, the answer is in the address: take it out before anything else reads it
@@ -814,7 +818,7 @@ function open(i){
   const rows=[['Set',`${short(c.set)} (${c.set.ja?'Japanese, ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',rare(c)==='MEGA_ATTACK_RARE'?'Mega Attack Rare':rare(c)],['Artist',c.artist]].filter(r=>r[1]);
   const url=big(c),vs=versionsOf(c),more4=['n','h','r',...c.worlds,'x'].filter(v=>!vs.includes(v));
   const line=v=>`<li data-v="${esc(v)}"><span>${esc(vname(v))}</span><span class="count"><button type="button" data-d="-1" aria-label="Remove one ${esc(vname(v))}">−</button><output>0</output><button type="button" data-d="1" aria-label="Add one ${esc(vname(v))}">+</button></span></li>`;
-  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}<li id="spot" hidden><span>Kept in</span><button type="button" data-spot></button></li></ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Rarity'?mark(c):''}${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div></div>`;
+  $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}<li id="spot" hidden><span>Kept in</span><button type="button" data-spot></button></li></ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Rarity'?mark(c):''}${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div><button type="button" class="wrong">Something’s wrong with this card</button></div>`;
   if(!$('card').open)$('card').showModal();$('card').scrollTop=0;
   const also=$('also');if(also)also.onclick=()=>{also.insertAdjacentHTML('beforebegin',more4.map(line).join(''));also.remove();paintStock()};
   paintStock();
@@ -898,7 +902,7 @@ $('make').addEventListener('click',e=>{
 });
 $('make').addEventListener('input',e=>{if(e.target.id==='mq'&&['name','artist'].includes(making.k))drawSug()});
 $('make').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();(making.k==='edit'?$('msave'):making.k==='own'?$('mgo'):$('mq')).click();if(making.k==='name'||making.k==='artist')$('mq').blur()}});
-$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'cols' in b.dataset){openPickCol(hits[at]);return}if(b&&'spot' in b.dataset){openPlaces([hits[at]]);return}if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
+$('card').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&'cols' in b.dataset){openPickCol(hits[at]);return}if(b?.classList.contains('wrong')){openReport(hits[at]);return}if(b&&'spot' in b.dataset){openPlaces([hits[at]]);return}if(b?.dataset.d){const v=b.closest('li').dataset.v,c=hits[at];put(c,v,own(c,v)+ +b.dataset.d);return}if(e.target===$('card')||b?.classList.contains('shut'))$('card').close();else if(b?.dataset.go)open(at+ +b.dataset.go)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1),now=document.body.classList.contains('home')?'':reg?'dex-'+reg.id:trading?trading==='*stats'?'stats':trading==='home'?'trade':trading==='mine'?'trade-mine':'trade-with-'+trading:col?col.mon?'mon-'+col.mon:'col-'+col.id:mine?'stock':cur?'set-'+cur.id:'search';if(h!==now)route()});
 const io=new IntersectionObserver(e=>e[0].isIntersecting&&more(),{rootMargin:'900px'});io.observe($('end'));
 $('list').addEventListener('focusin',()=>shown<hits.length&&$('list').lastElementChild.contains(document.activeElement)&&more());
@@ -951,6 +955,7 @@ function modes(){
 }
 const bare=c=>c.name.replace(/ \(.*/,''); // some sets print who a Supporter shows: "Professor's Research (Professor Turo)"
 function settle(s,m){
+  s.raw=m.hits.slice(0,3).map(h=>`${h[0]}/${h[1]} ${(+h[2]).toFixed(2)}`).join(', ');
   if(s.pack){
     const l=[];for(const [a,b,v] of m.hits){const c=card(a,b);for(const r of c?[c,...reprints(c)]:[])if(r.set.id===s.pack&&!l.some(x=>x[1]===r.id))l.push([r.set.id,r.id,v])}
     m={...m,any:m.hits,hits:l};
@@ -1109,14 +1114,14 @@ function openScan(){
 function openFix(s){
   if(s.state==='busy')return;fixing=s;
   const known=s.card||s.guess,vs=known?versionsOf(known):[];for(const v of['n','r','h'])if(known&&!vs.some(x=>x[0]===v))vs.push(v);
-  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}${known?.worlds.length?`<select id="fixworld" aria-label="World Championship deck"><option value="">Signed World Championship copy…</option>${known.worlds.map(v=>`<option value="${esc(v)}"${s.card&&v===s.v?' selected':''}>${esc(vname(v))}</option>`).join('')}</select>`:''}<div class="opts">${s.hits.slice(0,15).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div></div>`;
+  $('fix').innerHTML=`<div class="body"><h2 id="fixt">${known?esc(known.name):s.hits.length&&!s.blank?'Which card is this?':'Couldn’t read this one'}</h2><p>${s.card?`${esc(s.card.set.name)}, number ${esc(s.card.n)}`:s.guess?'Tap the version you have to count it.':s.hits.length?'Tap the right one to count it.':'Take it off and scan it again.'}</p><div class="row"></div>${known&&vs.length>1?`<div class="seg" role="group" aria-label="Version">${vs.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${!!s.card&&v===s.v}">${esc(vname(v))}</button>`).join('')}</div>`:''}${known?.worlds.length?`<select id="fixworld" aria-label="World Championship deck"><option value="">Signed World Championship copy…</option>${known.worlds.map(v=>`<option value="${esc(v)}"${s.card&&v===s.v?' selected':''}>${esc(vname(v))}</option>`).join('')}</select>`:''}<div class="opts">${s.hits.slice(0,15).map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${c===s.card}"><div class="frame"><img alt="" ${pic(c,'small')}>${pumpkin(c)}</div><span>${esc(c.name)}<br>${esc(c.set.code)} ${esc(c.n)}</span></button>`).join('')}</div><div class="act"><button type="button" data-off>${s.card?'Take it off my stock':'None of these, skip it'}</button><button type="button" class="shut">Done</button></div><button type="button" class="wrong">Report a scanning problem</button></div>`;
   const p=document.createElement('canvas');p.width=310;p.height=433;p.getContext('2d').drawImage(s.pic,0,0);$('fix').querySelector('.row').append(p);
   if(!$('fix').open)$('fix').showModal();
 }
 $('fix').addEventListener('change',e=>{if(e.target.id!=='fixworld'||!e.target.value)return;const s=fixing,asked=s.state==='ask';answer(s,s.card||s.guess,e.target.value);drawShot(s);if(varOf===s)drawVars(s);asked?nextFix():openFix(s)});
 function nextFix(){const s=shots.findLast(x=>x.state==='ask');if(s)openFix(s);else $('fix').close()}
 $('fix').addEventListener('click',e=>{
-  const b=e.target.closest('button'),s=fixing;if(e.target===$('fix')||b?.classList.contains('shut')){$('fix').close();return}if(!b)return;
+  const b=e.target.closest('button'),s=fixing;if(e.target===$('fix')||b?.classList.contains('shut')){$('fix').close();return}if(!b)return;if(b.classList.contains('wrong')){openReport(s.card||s.guess||null,s);return}
   const asked=s.state==='ask';
   if(b.dataset.c){answer(s,s.hits[b.dataset.c]);drawShot(s)}
   else if(b.dataset.v){answer(s,s.card||s.guess,b.dataset.v);drawShot(s)}
@@ -1124,6 +1129,37 @@ $('fix').addEventListener('click',e=>{
   if(varOf===s)drawVars(s)
   if(asked||s.state==='gone')asked?nextFix():$('fix').close();else openFix(s);
 });
+// Reports. There is no server, so a report goes out through the phone's own share sheet, or onto the project's GitHub page
+let running='';navigator.serviceWorker?.ready.then(r=>{const m=new MessageChannel;m.port1.onmessage=e=>running=String(e.data);(navigator.serviceWorker.controller||r.active)?.postMessage('version',[m.port2])}).catch(()=>{});
+function openReport(c,shot){
+  const box=$('report'),on=new Set,opts=shot?['It picked the wrong card','Wrong version','A stamp is missing','It couldn’t read the card']:c?['Wrong picture','Wrong name or number','A version or stamp is missing','Can’t scan it']:['A card is missing','Something doesn’t work','Something is confusing','An idea'];
+  box.innerHTML=`<div class="body"><h2 id="rph">What’s wrong?</h2>${c?`<p>${esc(c.name)}, ${esc(short(c.set))} ${esc(c.n)}</p>`:''}<div class="chips" role="group" aria-label="Problem">${opts.map((o,i)=>`<button type="button" data-o="${i}" aria-pressed="false">${o}</button>`).join('')}</div><textarea maxlength="1000" aria-label="More about it" placeholder="${c&&!shot?'Say what it should be':'Say what happened, or which card it is'}"></textarea>${shot?'<label><input type="checkbox" checked><span>Include the photo</span></label>':''}<p class="small">This makes a message to send to the person who shared Dexo with you. It says ${c?'which card, ':''}which kind of phone and which version of the app. It doesn’t include your collection.</p><div class="act"><button type="button" class="main" data-send disabled>${navigator.share?'Send':'Copy report'}</button><button type="button" data-git disabled>Post on GitHub</button><button type="button" class="shut">Cancel</button></div><p class="small" role="status">GitHub posts are public and need an account${shot?', and the photo isn’t included':''}.</p></div>`;
+  if(shot){const k=document.createElement('canvas');k.width=310;k.height=433;k.getContext('2d').drawImage(shot.pic,0,0);box.querySelector('label').append(k)}
+  const text=box.querySelector('textarea'),say=t=>box.querySelector('[role=status]').textContent=t,ready=()=>{for(const b of box.querySelectorAll('[data-send],[data-git]'))b.disabled=!on.size&&!text.value.trim()};
+  const lines=()=>{const u=navigator.userAgent,os=/iPhone|iPad/.test(u)?'iPhone or iPad '+(u.match(/OS (\d+[_\d]*)/)?.[1]||'').replace(/_/g,'.'):/Android/.test(u)?'Android '+(u.match(/Android ([\d.]+)/)?.[1]||''):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Other';
+    return [c?`Card: ${c.name}, ${c.set.name} ${c.n} (${ref2(c)})`:'',on.size?'Problem: '+[...on].map(i=>opts[i]).join(', '):'',text.value.trim(),shot?`Scanner: ${shot.card?'counted as '+vsay(shot.v)+'. ':''}Best matches ${shot.raw||'none'}`:'',`App: ${running||'not saved offline yet'}, ${os.trim()}`].filter(Boolean)};
+  text.oninput=ready;
+  box.onclick=async e=>{
+    const b=e.target.closest('button');if(e.target===box||b?.classList.contains('shut')){box.close();return}if(!b)return;
+    if(b.dataset.o){const i=+b.dataset.o;on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));ready();return}
+    const l=lines(),msg='Dexo report\n'+l.join('\n');
+    if('git' in b.dataset){window.open('https://github.com/RER-aero/Dexo/issues/new?'+new URLSearchParams({title:(c?`${c.name} ${c.n}`:'Report')+(on.size?': '+opts[[...on][0]]:''),body:l.join('\n\n')}),'_blank','noopener');return}
+    if(navigator.share){
+      let o={text:msg};
+      if(box.querySelector('label input')?.checked){ // some apps keep only the picture, so the words go on it too
+        const k=document.createElement('canvas'),x=k.getContext('2d'),rows=[];x.font='16px sans-serif';
+        for(const t of l){let row='';for(const w of t.split(/\s+/)){if(row&&x.measureText(row+' '+w).width>390){rows.push(row);row=w}else row+=(row?' ':'')+w}rows.push(row)}
+        k.width=420;k.height=449+rows.length*22+12;x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height);x.drawImage(shot.pic,55,8);x.fillStyle='#151c36';x.font='16px sans-serif';rows.forEach((t,i)=>x.fillText(t,15,465+i*22));
+        const d=atob(k.toDataURL('image/jpeg',.85).split(',')[1]),f=new File([Uint8Array.from(d,c=>c.charCodeAt(0))],'dexo-report.jpg',{type:'image/jpeg'});
+        if(navigator.canShare?.({files:[f],text:msg}))o={text:msg,files:[f]};
+      }
+      try{await navigator.share(o);box.close();return}catch(e){if(e.name==='AbortError')return}
+    }
+    try{await navigator.clipboard.writeText(msg);say('Copied. Paste it in a message to the person who shared Dexo with you.')}catch(e){say('It couldn’t be copied on this device.')}
+  };
+  box.showModal();box.scrollTop=0;
+}
+$('bug').addEventListener('click',()=>openReport(null));
 for(const i of['dockscan','scanbtn'])$(i).addEventListener('click',openScan);
 $('scanoff').addEventListener('click',()=>$('scan').close());
 $('scan').addEventListener('close',()=>{camOff();drawVars(null);if(shots[0])drawShot(shots[0]);if(!$('cards').hidden)find(true);refresh()});
@@ -1139,7 +1175,7 @@ $('smode').addEventListener('click',async e=>{
 });
 document.addEventListener('visibilitychange',()=>{if($('scan').open)document.hidden?camOff():camOn()});
 // Swipe a panel down to close it: from its top edge any time, or from anywhere once it is scrolled to the top
-for(const id of['card','fix','make','pickcol']){
+for(const id of['card','fix','make','pickcol','report']){
   const d=$(id);let g=null;
   d.addEventListener('touchstart',e=>{
     g=null;if(e.touches.length>1||innerWidth>=680||e.target.closest('input'))return;

@@ -1,9 +1,9 @@
 // Keeps the app and card list on the device so it opens instantly and offline.
 // The lists below are written by tools/release.py: each file with a short code made from its contents.
 // A new version only downloads the files whose code changed. Run that script after changing any file, or phones keep the old copy.
-const VERSION = 'dexo-41';
+const VERSION = 'dexo-42';
 const FILES = {
-  "index.html": "ff5c53336d66",
+  "index.html": "6ff2297d0456",
   "sets.json": "75bf68bc2d6d",
   "sets-ja.json": "4e93d70a3c21",
   "cards-new.json": "7ebb87675d69",
@@ -58,7 +58,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
+self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); if (e.data === 'version') e.ports[0]?.postMessage(VERSION); });
 
 self.addEventListener('fetch', e => {
   const url = e.request.url.split(/[?#]/)[0], f = url.slice(BASE.length) || 'index.html';
