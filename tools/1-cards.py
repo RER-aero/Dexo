@@ -2,6 +2,8 @@
 # Sets from before FROM are finished, so they stay exactly as they are in this repository.
 import json, re, time, datetime, unicodedata, urllib.request, concurrent.futures as F
 FROM = '2025-09-01'
+TOPUP = ('svp', 'swshp', 'sve')   # older lists that kept growing: cards that are missing get added, the rest stay as they are
+SKIP = ('svp-500',)   # jumbo only
 RECENT = 14  # how many sets go in cards-new.json; the same number as RECENT in index.html
 
 def get(path):
@@ -77,9 +79,11 @@ def update():
     with F.ThreadPoolExecutor(8) as pool:
         every = list(pool.map(lambda s: get('sets/' + s['id']), [s for s in get('sets') if s['id'] not in phone_game]))
         for t in every:
-            if not FROM <= t['releaseDate'] <= today or not t['cards']: continue
-            i = set_id(t['id']); old = cards.setdefault(i, []); added = changed = 0
-            complete = len(old) >= len(t['cards'])   # never add to a full set: the Classic Collection is numbered differently here
+            i = set_id(t['id']); topup = i in TOPUP
+            if not (topup or FROM <= t['releaseDate'] <= today) or not t['cards']: continue
+            if topup: t['cards'] = [c for c in t['cards'] if c['id'] not in SKIP and not any(number(r[1]) == number(c['localId']) for r in cards[i])]   # SWSH001 here is SWSH1 once shortened
+            old = cards.setdefault(i, []); added = changed = 0
+            complete = not topup and len(old) >= len(t['cards'])   # never add to a full set: the Classic Collection is numbered differently here
             for new in map(row, pool.map(lambda c: get('cards/' + c['id']), t['cards'])):
                 same = [r for r in old if r[1] == new[1]]; was = next((r for r in same if plain(r[2]) == plain(new[2])), None)
                 if not was:
