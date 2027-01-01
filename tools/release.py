@@ -2,10 +2,10 @@
 """Run before every push that changes the app. Writes each file's code into sw.js and raises VERSION, so phones fetch what changed."""
 import hashlib, json, os, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-FILES = ['index.html', 'sets.json', 'sets-ja.json', 'cards-new.json', 'cards-old.json', 'cards-ja.json', 'dex.json', 'worlds.json', 'manifest.webmanifest',
+FILES = ['index.html', 'sets.json', 'sets-ja.json', 'sets-ko.json', 'sets-zh.json', 'cards-new.json', 'cards-old.json', 'dex.json', 'worlds.json', 'manifest.webmanifest',
          'icon-180.png', 'icon-192.png', 'pumpkin.png', 'pikachu.png', 'fonts/figtree.woff2', 'fonts/figtree-ext.woff2', 'fonts/bagel.woff2',
          'scan-worker.js', 'scan-cards.json', 'scan-cards.bin', 'scan-art.bin']
-LATER = ['scan-cards-ja.json', 'scan-cards-ja.bin', 'scan-art-ja.bin']
+LATER = [f.replace('#', l) for l in ('ja', 'ko', 'zh') for f in ('cards-#.json', 'scan-cards-#.json', 'scan-cards-#.bin', 'scan-art-#.bin')]
 page = open('index.html', encoding='utf-8').read()
 sized = re.sub(r"get\('cards-new\.json',\d+\)", f"get('cards-new.json',{os.path.getsize('cards-new.json')})", page)
 if sized != page: open('index.html', 'w', encoding='utf-8').write(sized)

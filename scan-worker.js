@@ -161,9 +161,9 @@ function pack(p) { // turns a reference picture into its stored bytes: [whole ca
 const rgb = d => { const p = new Float32Array(CW * CH * 3); for (let i = 0, o = 0; i < d.length; i += 4) { p[o++] = d[i]; p[o++] = d[i + 1]; p[o++] = d[i + 2]; } return p; };
 
 if (typeof self !== 'undefined' && self.postMessage) {
-  let ready, lang = '';   // '-ja' for the Japanese cards
+  let ready, lang = '';   // '-ja', '-ko' or '-zh' for cards in other languages
   onmessage = async e => {
-    const m = e.data; if (m.lang === 'ja') lang = '-ja';
+    const m = e.data; if (/^(ja|ko|zh)$/.test(m.lang)) lang = '-' + m.lang;
     try {
       ready ??= (async () => {
         const [a, b, c] = await Promise.all(['scan-cards#.json', 'scan-cards#.bin', 'scan-art#.bin'].map(f => fetch(f.replace('#', lang))));

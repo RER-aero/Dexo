@@ -62,7 +62,7 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 #types .ty[aria-pressed=true]{padding:0 16px 0 12px;background:var(--c);color:var(--t);box-shadow:0 0 0 3px var(--blue),0 0 0 6px var(--sun)}
 #types [aria-pressed=true]{background:var(--sun);color:var(--ink)}
 
-#dexhome{padding-bottom:22px}
+#dlang .lang{margin:12px 0 0}#trade .lang{margin:14px 0 0}#dexhome{padding-bottom:22px}
 #dtitle{font:400 clamp(28px,7vw,42px)/1 var(--fat);padding-top:12px}#dstat{margin:8px 0 14px}#dex .bar{background:var(--deep);max-width:520px}
 #dlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px;list-style:none;margin:18px 0 0;padding:0}
 @media(min-width:680px){#dlist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
@@ -98,14 +98,14 @@ h1{font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.01em;padding-
 .plus span{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink)}
 .plus:active span{transform:scale(.88)}.plus:disabled{opacity:.45}
 .pc .long{font-size:18px}
-.lang{margin:0 0 16px;width:fit-content}
+.lang{margin:0 0 16px;width:fit-content;max-width:100%}@media(max-width:480px){.lang{width:100%}.lang button{flex:1 1 auto;padding:0 4px;font-size:15px}}
 #lang2{margin-top:12px}
 .pick{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
 .seg{display:flex;background:var(--deep);border-radius:24px;padding:4px}
 .seg button{min-height:44px;padding:0 15px;border-radius:20px;background:none;font-weight:600}
 .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
-#insets,#inplace{flex:1 1 200px;max-width:360px;min-height:52px;border:0;border-radius:26px;background:var(--deep);color:#fff;font:600 16px Figtree,sans-serif;padding:0 16px;text-overflow:ellipsis}
-#insets option,#inplace option,#scanplace option{color:var(--ink);background:#fff}
+#insets,#inplace,#inlang{flex:1 1 200px;max-width:360px;min-height:52px;border:0;border-radius:26px;background:var(--deep);color:#fff;font:600 16px Figtree,sans-serif;padding:0 16px;text-overflow:ellipsis}
+#insets option,#inplace option,#inlang option,#scanplace option{color:var(--ink);background:#fff}
 #types{padding-block:12px 18px!important}
 .mine{display:flex;width:100%;align-items:end;justify-content:space-between;gap:16px;padding:18px;margin-bottom:30px;border-radius:14px;background:var(--deep);color:#fff;text-align:start}
 .mine b{font-size:20px;line-height:1.2;font-weight:700}.mine span{font-weight:600;text-align:end}
@@ -245,9 +245,9 @@ dialog :focus-visible{outline-color:var(--ink)}
 <div id="bar"><div class="wrap"><button id="back" type="button" aria-label="Back to sets"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 7 11l7 7"/></svg></button><input id="q" type="search" aria-label="Card, set or number" placeholder="Card, set or number" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="scanbtn" type="button">Scan</button><button id="stockbtn" type="button">My stock</button></div></div>
 <main class="wrap"><p id="note" role="alert" hidden></p>
 <section id="home"><h1>Dexo</h1><div id="hello" hidden><b>Add your first cards</b><p>Scan them with your camera, or open a set below and tap the plus on each one you have.</p><button type="button" class="go" id="hiscan">Scan cards</button></div><div id="nag" hidden><b></b><p></p><div><button type="button" id="nagyes">Back up</button><button type="button" id="nagno">Not now</button></div></div><button class="mine" id="minebtn" type="button" data-go="stock"><b>My stock</b><span id="total">Loading…</span></button><section id="own"><div class="line"><h2>My collections</h2><button type="button" id="newcol">New</button></div><p class="hint" id="nocol">Make your own set, like every Pikachu or everything by one illustrator.</p><ul class="kit" id="kit"></ul></section><section id="starred" hidden><div class="line"><h2>My sets</h2></div><ul class="box" id="pinned"></ul><button id="allmine" class="more" type="button" hidden></button></section><section id="dexhome"><div class="era"><h3><button type="button" id="dexrow" aria-expanded="false" aria-controls="dexes"><span><b>Pokédex</b><small id="dexsum">Catch every Pokémon, by region</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><ul class="box" id="dexes" hidden></ul></div></section><button class="mine" id="traderow" type="button" data-go="trade" hidden><b>Trade with friends</b><span id="tradesum"></span></button><div class="line" id="setline"><h2>Browse sets</h2><button type="button" id="findset">Find a set</button></div><div class="seg lang" id="lang1" role="group" aria-label="Card language"></div><div id="eras"></div></section>
-<section id="dex" hidden><h2 id="dtitle"></h2><p id="dstat" role="status"></p><span class="bar"><i id="dfill"></i></span><div class="pick"><div class="seg" id="dhave" role="group" aria-label="Show"></div></div><ul id="dlist"></ul></section>
+<section id="dex" hidden><h2 id="dtitle"></h2><p id="dstat" role="status"></p><span class="bar"><i id="dfill"></i></span><div class="pick"><div class="seg" id="dhave" role="group" aria-label="Show"></div></div><div id="dlang"></div><ul id="dlist"></ul></section>
 <section id="trade" hidden></section>
-<section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="insets" aria-label="Set"></select><select id="inplace" aria-label="Place"></select></div><div id="tools" hidden><button type="button" data-go="stats">My stats</button><button type="button" id="putall">Put in a place</button><button type="button" id="pname" hidden>Rename place</button><button type="button" id="pdel" hidden>Delete place</button></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
+<section id="cards" hidden><div id="picking" hidden><span></span><button type="button">Done</button></div><div class="thead"><h2 id="title"></h2><button type="button" id="star" aria-label="Star this set" aria-pressed="false" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div><div class="seg lang" id="lang2" role="group" aria-label="Card language" hidden></div><p id="status" role="status"></p><ul class="box" id="sethits" aria-label="Sets" hidden></ul><div id="colbar" hidden><span class="bar"><i id="colfill"></i></span><div class="pick"><div class="seg" id="have" role="group" aria-label="Show"></div><button type="button" id="edit">Edit</button><button type="button" class="go" id="addto">Add cards</button></div></div><div class="pick" id="adding"><span id="addlab">Plus adds</span><div class="seg" id="mode" role="group" aria-labelledby="addlab"></div></div><div class="pick" id="filter" hidden><div class="seg" id="ver" role="group" aria-label="Version"></div><select id="inlang" aria-label="Language" hidden></select><select id="insets" aria-label="Set"></select><select id="inplace" aria-label="Place"></select></div><div id="tools" hidden><button type="button" data-go="stats">My stats</button><button type="button" id="putall">Put in a place</button><button type="button" id="pname" hidden>Rename place</button><button type="button" id="pdel" hidden>Delete place</button></div><div id="types" role="group" aria-label="Filter by type"></div><ul id="list"></ul><p><button id="wide" class="go" type="button" hidden>Search all sets</button></p><div id="end"></div></section>
 <section id="keep"><h2>Back up my stock</h2><div id="drive" hidden><p id="dsay" role="status"></p><div class="act" id="dact"></div></div><p id="byhand">Your stock and collections are saved only on this device. Save a backup file now and then, or use one to move to a new phone.</p><div class="act"><button type="button" id="save">Save a backup</button><button type="button" id="load">Restore a backup</button></div><input id="file" type="file" accept=".json,application/json" hidden><p id="kept" role="status"></p></section>
 <footer><button type="button" id="bug">Something’s wrong? Tell us</button><br>Card data and pictures from the open TCGdex and Pokémon TCG Data projects. Unofficial fan tool, not affiliated with Nintendo or The Pokémon Company.</footer></main>
 <div id="dock"><button class="go" id="dockscan" type="button">Scan</button><button class="alt" id="byname" type="button">Name</button><button class="alt" id="bynum" type="button">Number</button><button class="alt" id="byrare" type="button" hidden>Rarity</button><button class="alt" id="dockstock" type="button">My stock</button></div>
@@ -283,6 +283,7 @@ const ICON={Grass:'<path d="M5 19C4 10 9 4.500 20 4c.5 10-5 15.500-13 14.500M5 2
 const icon=t=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t]}</svg>`;
 const TABS=['#ffd166','#f2a08f','#93d3c0','#e8b4d0','#a9c4ea','#c4da8f','#f0b980','#c5b8e8'];
 const KIND={P:'Pokémon',T:'Trainer',E:'Energy'},PLAIN=/^(|Common|Uncommon|Rare|Promo)$/,RECENT=14,PAGE=90;
+const LANGS=[['en','English'],['ja','Japanese'],['ko','Korean'],['zh','Chinese']],LNAME=Object.fromEntries(LANGS);let setOf=new Map;
 let sets=[],cards=null,hits=[],shown=0,cur=null,type='',at=0,failed=false;
 const paint=([a,b])=>`--c:${a};--t:${b}`,tint=c=>paint(COL[c.types[0]]||COL[c.kind]||COL.Colorless);
 const BASE={n:'Plain',h:'Holo',r:'Reverse holo',x:'Other version'};
@@ -366,11 +367,11 @@ function paintStock(){
   document.querySelectorAll('.plus').forEach(b=>b.disabled=state!=='ready');
   if(cards){
     let all=0,kinds=0;const per={};
-    for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[]){const n=owned(c);if(n){all+=n;kinds++;per[s]=(per[s]||0)+1}}
+    for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[]){const n=owned(c);if(n){all+=n;kinds++;per[s]=(per[s]||0)+1}}myLangs=LANGS.map(x=>x[0]).filter(l=>Object.keys(per).some(s=>setOf.get(s)?.lang===l));
     drawMine();const fresh=state==='ready'&&!all;$('hello').hidden=!fresh;$('minebtn').hidden=fresh;nag(all);if(whole&&state==='ready')keepLog(all);
     $('total').textContent=state==='loading'?'Loading…':state==='off'?'Not available':all?`${all.toLocaleString()} ${all===1?'card':'cards'}, ${kinds.toLocaleString()} different`:'Nothing added yet';
     document.querySelectorAll('[data-set]').forEach(b=>{const s=sets.find(x=>x.id===b.dataset.set),e=b.querySelector('.n');r=b.querySelector('.bar'),got=per[s.id]||0;e.textContent=got?`${got} of ${s.count}`:`${s.count} cards`;r.hidden=!got;r.firstChild.style.width=got/s.count*100+'%'});
-    if(cur)paintSet();if(reg||!$('home').hidden){const m=caught();if(reg)drawDex(m);else paintDexes(m)}
+    if(cur)paintSet();if(reg||!$('home').hidden){const m=caught(reg?pageLang:'');if(reg)drawDex(m);else paintDexes(m)}
     if(trading){if(!$('card').open)drawTrade();paintTrade()}
     $('traderow').hidden=!all;$('tradesum').textContent=T.pals.length?`${T.pals.length} ${T.pals.length===1?'friend':'friends'}`:'';
   }
@@ -384,12 +385,12 @@ let lastOwners='';const owners=()=>state+cards.reduce((k,c)=>saved[c.set.id]||bu
 // Your own collections. "by" follows a Pokémon or illustrator, so new sets join by themselves;
 // "add" and "drop" are cards put in or taken out by hand, as "set/number".
 let cols=[],col=null,adding=null,have='',sort='';const memo=new Map;
-const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
+const tidy=l=>(Array.isArray(l)?l:[]).filter(k=>k&&/^[a-z0-9]{4,20}$/.test(k.id)&&typeof k.name==='string'&&k.name.trim()).map(k=>({id:k.id,name:k.name.trim().slice(0,60),by:k.by&&['name','artist'].includes(k.by.k)&&typeof k.by.v==='string'&&k.by.v?{k:k.by.k,v:k.by.v.slice(0,80)}:null,since:k.since===2023?2023:0,...(k.lang==='all'||k.lang!=='en'&&LNAME[k.lang]?{lang:k.lang}:{}),add:(Array.isArray(k.add)?k.add:[]).filter(x=>typeof x==='string'),drop:(Array.isArray(k.drop)?k.drop:[]).filter(x=>typeof x==='string')}));
 const readCols=()=>{try{cols=tidy(JSON.parse(localStorage.getItem('card-collections')||'[]'))}catch(e){cols=[]}memo.clear()};readCols();
 function keepCols(){memo.clear();try{localStorage.setItem('card-collections',JSON.stringify(cols));changed();note('')}catch(e){note('That collection change couldn’t be saved on this device.')}drawCols();refresh()}
 const ref2=c=>c.set.id+'/'+c.id;
 // Where cards are kept: named places, and for each card ("set/number") the places it is in
-let places={list:[],at:{}},inPlace='',scanTo='';
+let places={list:[],at:{}},inPlace='',onlyLang='',scanTo='';
 const tidyPlaces=d=>{
   const list=(Array.isArray(d?.list)?d.list:[]).filter(p=>p&&/^[a-z0-9]{4,20}$/.test(p.id)&&typeof p.name==='string'&&p.name.trim()).slice(0,200).map(p=>({id:p.id,name:p.name.trim().slice(0,30)})),ids=new Set(list.map(p=>p.id)),at={};
   for(const [k,l] of Object.entries(d?.at||{}))if(Array.isArray(l)&&k.length<40){const x=[...new Set(l)].filter(i=>ids.has(i));if(x.length)at[k]=x}
@@ -420,11 +421,11 @@ let log={};const tidyLog=d=>Object.fromEntries(Object.entries(d&&typeof d==='obj
 try{log=tidyLog(JSON.parse(localStorage.getItem('card-log')||'{}'))}catch(e){}
 const dayKey=(d=new Date)=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 function keepLog(n){const v=Object.values(log),last=v[v.length-1];if(last===n||last===undefined&&!n)return;log[dayKey()]=n;try{localStorage.setItem('card-log',JSON.stringify(log))}catch(e){}}
-const fits=(by,c)=>!c.set.ja&&(by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ')); // English cards only; Japanese ones can be put in by hand
-const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
-function members(k){if(k.mon)return (byMon.get(k.mon)||[]).filter(c=>c.set.ja===(lang==='ja')||owned(c));let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
+const fits=({by,lang:l},c)=>(l==='all'||c.set.lang===(l||'en'))&&(by.k==='artist'?c.akey===by.v:c.k==='P'&&(' '+c.key+' ').includes(' '+by.v+' ')); // English cards unless the collection says otherwise; any card can be put in by hand
+const isIn=(k,c)=>{const r=ref2(c);return k.add.includes(r)||!!k.by&&fits(k,c)&&(!k.since||c.set.date>='2023')&&!k.drop.includes(r)};
+function members(k){if(k.mon)return (byMon.get(k.mon)||[]).filter(c=>c.set.lang===lang||owned(c));let m=memo.get(k.id);if(!m){const a=new Set(k.add),d=new Set(k.drop);m=(cards||[]).filter(c=>a.has(ref2(c))||k.by&&fits(k,c)&&(!k.since||c.set.date>='2023')&&!d.has(ref2(c)));memo.set(k.id,m)}return m}
 function toggle(k,c){
-  const r=ref2(c),auto=k.by&&fits(k.by,c)&&(!k.since||c.set.date>='2023');
+  const r=ref2(c),auto=k.by&&fits(k,c)&&(!k.since||c.set.date>='2023');
   if(isIn(k,c)){k.add=k.add.filter(x=>x!==r);if(auto)k.drop.push(r)}else{k.drop=k.drop.filter(x=>x!==r);if(!auto)k.add.push(r)}
   keepCols();
 }
@@ -467,11 +468,12 @@ function drawSug(){
 function create(name,by){const k={id:newId(),name:name.slice(0,60),by,since:0,add:[],drop:[]};cols.push(k);keepCols();$('make').close();return k}
 function openEdit(){
   const k=col,sure=false;
-  $('make').innerHTML=`<div class="body"><h2 id="makeh">Edit collection</h2><label>Name<input id="mq" autocomplete="off" maxlength="60"></label>${k.by?'<div class="seg" id="ms2" role="group" aria-label="Cards from"></div>':''}${k.drop.length?`<p>${k.drop.length} taken out by hand. <button type="button" class="other" id="mback">Put them back</button></p>`:''}<div class="act"><button type="button" class="main" id="msave">Save</button><button type="button" class="bad" id="mdel">Delete</button><button type="button" class="shut" style="grid-column:auto">Cancel</button></div></div>`;
-  $('mq').value=k.name;making={k:'edit',since:k.since};
+  $('make').innerHTML=`<div class="body"><h2 id="makeh">Edit collection</h2><label>Name<input id="mq" autocomplete="off" maxlength="60"></label>${k.by?'<div class="seg" id="ms2" role="group" aria-label="Cards from"></div><div class="seg" id="ms3" role="group" aria-label="Card language"></div>':''}${k.drop.length?`<p>${k.drop.length} taken out by hand. <button type="button" class="other" id="mback">Put them back</button></p>`:''}<div class="act"><button type="button" class="main" id="msave">Save</button><button type="button" class="bad" id="mdel">Delete</button><button type="button" class="shut" style="grid-column:auto">Cancel</button></div></div>`;
+  $('mq').value=k.name;making={k:'edit',since:k.since,lang:k.lang||'en'};
   if(k.by){const d=()=>seg('ms2',[['0','Every set'],['2023','2023 and newer']],String(making.since));d();$('ms2').onclick=e=>{const b=e.target.closest('button');if(b){making.since=+b.dataset.k;d()}}}
+  if(k.by){const d=()=>seg('ms3',[...LANGS,['all','All']],making.lang);d();$('ms3').onclick=e=>{const b=e.target.closest('button');if(b){making.lang=b.dataset.k;d()}}}
   if($('mback'))$('mback').onclick=()=>{k.drop=[];keepCols();find();$('make').close()};
-  $('msave').onclick=()=>{k.name=$('mq').value.trim()||k.name;k.since=making.since;keepCols();find();$('make').close()};
+  $('msave').onclick=()=>{k.name=$('mq').value.trim()||k.name;k.since=making.since;if(making.lang==='en')delete k.lang;else k.lang=making.lang;keepCols();catchUp();find();$('make').close()};
   $('mdel').onclick=()=>{if($('mdel').dataset.sure){cols=cols.filter(x=>x!==k);$('make').close();keepCols();go('')}else{$('mdel').dataset.sure=1;$('mdel').textContent='Tap again to delete'}};
   $('make').showModal();
 }
@@ -498,11 +500,20 @@ const seg=(el,list,cur)=>$(el).innerHTML=list.map(([k,t])=>`<button type="button
 const original=c=>c.of&&card(...c.of.split('/')),reprints=c=>twins.get(c.set.id+'/'+c.id)||[],twins=new Map;
 const printed=c=>/^tot/.test(c.set.id)&&original(c)?printed(original(c)):/^\d+$/.test(c.n)&&c.set.total&&!/promo/i.test(c.set.name)?[c.n,'/'+c.set.total]:[c.n,''];
 
-// Japanese cards are sets of their own, listed after the English ones. One switch says which language the home screen, the search and the scanner use
-let lang='en';try{if(localStorage.getItem('card-lang')==='ja')lang='ja'}catch(e){}
-const short=s=>s.ja?s.name.replace(' (Japanese)',''):s.name;
-function drawLang(){for(const i of['lang1','lang2'])seg(i,[['en','English'],['ja','Japanese']],lang);$('lang2').hidden=inList()||!!reg||!!trading||document.body.classList.contains('home')}
-function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem('card-lang',l)}catch(e){}drawHome();drawLang();refresh()}
+// Japanese, Korean and Chinese cards are sets of their own, listed after the English ones. One switch says which language the home screen, the search and the scanner use
+let lang='en';try{const l=localStorage.getItem('card-lang');if(LNAME[l])lang=l}catch(e){}
+const short=s=>s.ja?s.name.replace(/ \((Japanese|Korean|Chinese)\)$/,''):s.name;
+// Only English cards are read at the start. The others are read when something needs them: the switch, your stock, a starred set, a collection, a friend's list
+const loads={};let bringLang=null,coming=0,enDone=false,myLangs=[];
+const need=l=>l==='en'||!LNAME[l]||!bringLang?0:loads[l]??=bringLang(l).catch(()=>{delete loads[l];note(`The ${LNAME[l]} cards didn’t load. Check your connection and try again.`)});
+function catchUp(){
+  const ids=new Set([...pins,...[saved,busy,wait4].flatMap(o=>Object.keys(o)),...cols.flatMap(k=>k.add.map(x=>x.split('/')[0]))]),l=new Set([lang,...cols.map(k=>k.lang)]);
+  for(const i of ids)l.add(setOf.get(i)?.lang);if(cols.some(k=>k.lang==='all'))for(const [k] of LANGS)l.add(k);l.forEach(need);
+}
+const langSeg=(ls,cur)=>ls.length>1?`<div class="seg lang" data-langs role="group" aria-label="Card language"><button type="button" data-k="" aria-pressed="${!cur}">All</button>${LANGS.filter(([k])=>ls.includes(k)).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`:'';
+let pageLang='';
+function drawLang(){for(const i of['lang1','lang2'])seg(i,LANGS,lang);$('lang2').hidden=inList()||!!reg||!!trading||document.body.classList.contains('home')}
+function setLang(l){if(l===lang)return;lang=l;need(l);try{localStorage.setItem('card-lang',l)}catch(e){}drawHome();drawLang();refresh()}
 for(const i of['lang1','lang2'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.k);if(!$('cards').hidden)find()});
 // Rarity marks, drawn here to match what is printed next to the card's number: shapes on English cards, letters on Japanese ones
 const STAR='M8 1.2l2 4.6 5 .5-3.8 3.3 1.2 4.9L8 11.9l-4.4 2.6 1.2-4.9L1 6.3l5-.5z',GOLD='#f7b500',DARK='#16181f';
@@ -513,18 +524,19 @@ const RARE={Common:[10,'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/>
   Promo:[35,`<svg viewBox="0 0 36 16"><path transform="translate(10)" d="${STAR}" fill="${DARK}"/><rect y="5" width="36" height="7.4" rx="1.5" fill="#fff"/><text x="18" y="11.6" text-anchor="middle" font-size="8.6" font-weight="800" textLength="33" fill="${DARK}">PROMO</text></svg>`],
   'Rare Holo':[40,stars(BLACK)],'Classic Collection':[44,''],'Pikachu Rare':[45,'<img src="pikachu.png" alt="">'],
   'Rare BREAK':[47,stars(WHITE)],'Rare Prime':[48,stars(WHITE)],'Double Rare':[50,stars(BLACK,BLACK)],'Rare Holo EX':[50,stars(WHITE)],'Rare Holo ex':[50,stars(BLACK)],'Rare Holo GX':[50,stars(WHITE)],'Rare Holo V':[50,stars(WHITE)],'Holo Rare V':[50,stars(WHITE)],'Rare Holo LV.X':[51,stars(BLACK)],
+  'Triple Rare':[52,''],'Trainer Rare':[62,''],'Character Rare':[68,''],'Character Super Rare':[74,''],'Prism Rare':[58,''],'Mega Attack Rare':[78,''],'Rainbow Rare':[86,''],
   'Rare Holo VSTAR':[52,stars(WHITE)],'Holo Rare VSTAR':[52,stars(WHITE)],'Rare Holo VMAX':[53,stars(WHITE)],'Holo Rare VMAX':[53,stars(WHITE)],'Trainer Gallery Rare Holo':[56,stars(WHITE)],
   'Rare Prism Star':[58,stars(BLACK)],'Rare ACE':[59,stars(WHITE)],'ACE SPEC Rare':[59,stars(['#e5109c'])],'Radiant Rare':[60,stars(WHITE)],'Amazing Rare':[61,'<svg viewBox="0 0 16 16"><path d="M8 8V0l3 2.5z" fill="#e8392e"/><path d="M8 8l3-5.5 4.4.4L14 7z" fill="#f59a1b"/><path d="M8 8l6-1 1.6 4-4 .6z" fill="#7bbf3a"/><path d="M8 8l3.6 3.6L10 16l-2.6-3z" fill="#1fa7a0"/><path d="M8 8l-.6 5L3 14.6 3.4 10z" fill="#2f6fd0"/><path d="M8 8l-4.6 2L0 6.6l4-1z" fill="#8a4bc0"/><path d="M8 8 4 5.6 4.4 1.4 8 3z" fill="#e0469b"/><path d="M8 4.4 11 12H9.3l-.5-1.4H7.2L6.700 12H5zm0 3.100-.5 1.700h1z" fill="#fff"/></svg>'],
   'Rare Shiny':[65,stars(BLACK)],'Shiny Rare':[65,stars(HOLLOW)],'Illustration Rare':[70,stars(YELLOW)],LEGEND:[72,stars(YELLOW)],'Ultra Rare':[75,stars(SILVER,SILVER)],'Rare Ultra':[75,stars(WHITE)],MEGA_ATTACK_RARE:[78,stars(['#f49ac8','#d9408f'],['#8fd6a4','#1f9a50'])],
   'Shiny Ultra Rare':[80,stars(HOLLOW,HOLLOW)],'Rare Shiny GX':[80,stars(WHITE)],'Rare Shining':[82,stars(WHITE)],'Rare Holo Star':[84,stars(BLACK)],'Rare Rainbow':[86,stars(WHITE)],'Rare Secret':[88,stars(WHITE)],'Special Illustration Rare':[90,stars(YELLOW,YELLOW)],
   'Hyper Rare':[94,stars(YELLOW,YELLOW,YELLOW)],'Futuristic Rare':[96,stars(['#7b2a9a'])],'Black White Rare':[97,stars(['#8b919c'],['#fff','#8b919c'])],'Mega Hyper Rare':[99,`<svg viewBox="0 0 16 16"><path d="M8 .8 10.300 5.700 15.200 8 10.300 10.300 8 15.200 5.700 10.300.8 8 5.700 5.700z" fill="${GOLD}" stroke="${DARK}" stroke-width="1.200" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.500" fill="${DARK}"/></svg>`]};
-const LETTERS={Common:'C',Uncommon:'U',Rare:'R','Double Rare':'RR','Illustration Rare':'AR','Ultra Rare':'SR','Special Illustration Rare':'SAR','Hyper Rare':'UR','Mega Hyper Rare':'MUR','ACE SPEC Rare':'ACE','Shiny Rare':'S','Shiny Ultra Rare':'SSR','Black White Rare':'BWR','Futuristic Rare':'FUR',Promo:'PROMO'};
+const LETTERS={Common:'C',Uncommon:'U',Rare:'R','Double Rare':'RR','Illustration Rare':'AR','Ultra Rare':'SR','Special Illustration Rare':'SAR','Hyper Rare':'UR','Mega Hyper Rare':'MUR','ACE SPEC Rare':'ACE','Shiny Rare':'S','Shiny Ultra Rare':'SSR','Black White Rare':'BWR','Futuristic Rare':'FUR','Triple Rare':'RRR','Rainbow Rare':'HR','Character Rare':'CHR','Character Super Rare':'CSR','Trainer Rare':'TR','Radiant Rare':'K','Amazing Rare':'A','Prism Rare':'PR','Mega Attack Rare':'MA',Promo:'PROMO'};
 // The Japanese list files a few gold cards under other names, so go by what those cards have printed on them
 const rare=c=>!c.set.ja?c.rarity:c.rarity==='Secret Rare'?/^M/.test(c.set.code)?'Ultra Rare':'Hyper Rare':c.rarity==='Mega Hyper Rare'&&/^SV/.test(c.set.code)?'Hyper Rare':c.rarity;
 const mark=c=>{const r=rare(c),m=c.set.ja?LETTERS[r]:r==='Rare Holo EX'&&c.set.series==='EX'?RARE.Rare[1]:r==='Rare Shining'&&c.set.series==='Neo'?stars(BLACK,BLACK,BLACK):RARE[r]?.[1];return m?`<span class="rar" aria-hidden="true"${c.set.ja&&r==='ACE SPEC Rare'?' style="color:#e5109c"':''}>${m}</span>`:''};
 const byRare=(a,b)=>(RARE[rare(b)]?.[0]||0)-(RARE[rare(a)]?.[0]||0)||(a.set===b.set?byNum(a,b):0);
 const STARRED='<svg class="star" viewBox="0 0 16 16" role="img" aria-label="starred"><path d="'+STAR+'" fill="#ffd166" stroke="#0e1240" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-const divider=(s,i,star)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(short(s))}${star?STARRED:''}</b><small><span class="n">${esc(s.count)} cards</span><br>${s.ja?'Japanese ':''}${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
+const divider=(s,i,star)=>`<li><button type="button" data-set="${esc(s.id)}" style="${paint(s.col)};--x:${[6,36.5,67][i%3]}%">${s.code?`<span class="tab">${esc(s.code)}</span>`:''}<b>${esc(short(s))}${star?STARRED:''}</b><small><span class="n">${esc(s.count)} cards</span><br>${s.ja?LNAME[s.lang]+' ':''}${esc(s.date.slice(0,4))}</small><span class="bar" hidden><i></i></span></button></li>`;
 let pins=[];
 const tidyPins=l=>[...new Set(Array.isArray(l)?l:[])].filter(x=>typeof x==='string'&&/^[a-z0-9]{1,20}$/.test(x)).slice(0,300);
 const readPins=()=>{try{pins=tidyPins(JSON.parse(localStorage.getItem('card-pins')||'[]'))}catch(e){pins=[]}};readPins();
@@ -547,7 +559,7 @@ const ERA={Platinum:'Diamond & Pearl and Platinum','Diamond & Pearl':'Diamond & 
 const era=s=>s.id==='base6'||s.id==='si1'?'The first sets':ERA[s.series]||s.series,EXTRA=/Promos|Trainer Kit|Starter Set|Deck Build Box|Deck Set|Start Deck|Evolution Energy|Violet Energies/;
 let eras=[];const openEras=new Set;
 function drawHome(){
-  const g=new Map;for(const s of sets)if(s.ja===(lang==='ja'))g.set(era(s),[...(g.get(era(s))||[]),s]);
+  const g=new Map;for(const s of sets)if(s.lang===lang)g.set(era(s),[...(g.get(era(s))||[]),s]);
   eras=[...g].sort((a,b)=>(a[0]===ERA.Other)-(b[0]===ERA.Other));
   $('eras').innerHTML=eras.map(([n,l],i)=>{const y=l.map(s=>+s.date.slice(0,4)),a=Math.min(...y),z=Math.max(...y);return `<div class="era"><h3><button type="button" data-era="${i}" aria-expanded="false" aria-controls="era${i}"><span><b>${esc(n)}</b><small>${l.length} sets, ${a===z?a:a+' to '+z}</small></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.500l6 6 6-6"/></svg></button></h3><div id="era${i}" hidden></div></div>`}).join('');
   eras.forEach((e,i)=>{if(openEras.has(e[0]))fold(i,true)});
@@ -555,15 +567,16 @@ function drawHome(){
 function fold(i,on){
   const [n,l]=eras[i],d=$('era'+i),b=d.previousElementSibling.firstChild,box=l=>`<ul class="box">${l.map((s,i)=>divider(s,i)).join('')}</ul>`;
   b.setAttribute('aria-expanded',on);d.parentNode.classList.toggle('on',on);d.hidden=!on;on?openEras.add(n):openEras.delete(n);if(!on)return;
-  const x=n===ERA.Other?[]:l.filter(s=>EXTRA.test(s.name));
-  if(!d.firstChild)d.innerHTML=box(l.filter(s=>!x.includes(s)))+(x.length?`<h4>Promos and starter decks</h4>${box(x)}`:'');refresh();
+  const x=n===ERA.Other?[]:l.filter(s=>s.ja?s.extra:EXTRA.test(s.name));
+  if(!d.firstChild)d.innerHTML=box(l.filter(s=>!x.includes(s)))+(x.length?`<h4>Promos, decks and other sets</h4>${box(x)}`:'');refresh();
 }
 function route(){
-  swap=null;
+  swap=null;pageLang='';
   if(/^#trade-(?!mine$|with-)/.test(location.hash)){const id=takeLink(location.hash);history.replaceState(null,'','#trade-with-'+(id||'x'))} // a friend's link: keep the list, tidy the address
   const h=location.hash.slice(1),id=h.startsWith('set-')?h.slice(4):'';
   const s=sets.find(x=>x.id===id)||null,k=h.startsWith('col-')&&cols.find(x=>x.id===h.slice(4))||h.startsWith('mon-')&&monCol(+h.slice(4))||null,g=h.startsWith('dex-')&&REGIONS.find(x=>x.id===h.slice(4))||null,wasg=reg,t=h==='stats'?'*stats':h==='trade'?'home':h==='trade-mine'?'mine':h.startsWith('trade-with-')?h.slice(11):null,wast=trading,list=!!s||!!k||!!g||!!t||h==='search'||h==='stock';const was=mine,wasc=col;mine=h==='stock';if(h!=='search')adding=null;
-  reg=g;trading=t;if(s!==cur||!list||was!==mine||wasc!==k||wasg!==g||wast!==t){type='';ver='';only='';inPlace='';have='';sort='';if(!list||s||k||g||wasg||t||wast||mine||was)$('q').value=''}
+  if(s)need(s.lang);if(t)for(const p of T.pals)for(const [i] of openTrade(p.d)?.lists.flat()||[])need(setOf.get(i)?.lang);
+  reg=g;trading=t;if(s!==cur||!list||was!==mine||wasc!==k||wasg!==g||wast!==t){type='';ver='';only='';inPlace='';onlyLang='';have='';sort='';if(!list||s||k||g||wasg||t||wast||mine||was)$('q').value=''}
   cur=s;col=k;$('colbar').hidden=!k&&!s;drawPins();$('colbar').className=k&&!k.mon?'':'plainset';$('picking').hidden=!adding;if(adding)$('picking').firstChild.textContent=`Adding to ${adding.name}`;document.body.classList.toggle('home',!list);
   drawLang();$('byrare').hidden=!list||!!g||!!t;$('bynum').hidden=!inList();$('byname').textContent=inList()?'Name':'Search';$('dock').classList.toggle('sorts',inList());$('home').hidden=list;$('cards').hidden=!list||!!g||!!t;$('dex').hidden=!g;$('trade').hidden=!t;$('back').hidden=!list;
   $('adding').hidden=mine||!!adding;$('filter').hidden=!mine;$('stockbtn').hidden=mine;
@@ -578,7 +591,7 @@ const byNum=(a,b)=>/\D/.test(a.n)-/\D/.test(b.n)||a.n.replace(/\d.*/,'').localeC
 // Sets whose name, code or series fits every word typed; a name that starts that way comes first
 function findSets(words,text){
   if(text.length<2||inList()||adding)return [];
-  return sets.map(s=>{const k=' '+s.key+' '+s.lc;return [words.every(w=>k.includes(' '+w))?(s.key===text||s.lc===text?3:s.key.startsWith(text)?2:1):words.every(w=>(' '+norm(s.series)).includes(' '+w))?.5:0,s]}).map(([n,s])=>[n&&n+(s.ja===(lang==='ja')?.1:0),s]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
+  return sets.filter(s=>s.lang===lang).map(s=>{const k=' '+s.key+' '+s.lc;return [words.every(w=>k.includes(' '+w))?(s.key===text||s.lc===text?3:s.key.startsWith(text)?2:1):words.every(w=>(' '+norm(s.series)).includes(' '+w))?.5:0,s]}).map(([n,s])=>[n,s]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]);
 }
 // Pokédex: one spot for each Pokémon, filled by any card of it in any language. Card names carry owners and forms ("Team Rocket's Mewtwo", "Alolan Raichu-GX"), so look for species names inside them
 let dex=[],dexKey=new Map,reg=null,dhave='',dexY=0,dexFrom='',dexDrawn='',dexOpen=false;const byMon=new Map,monCols=new Map;
@@ -591,9 +604,9 @@ function monsIn(name){
 }
 const monCol=n=>{if(!dex[n-1])return null;if(!monCols.has(n))monCols.set(n,{id:'mon'+n,mon:n,name:dex[n-1],add:[],drop:[],by:{}});return monCols.get(n)};
 const face1=n=>{const l=byMon.get(n)||[],k=monKey(dex[n-1]);return l.find(c=>!c.set.ja&&c.img&&monKey(c.name)===k&&/^(Common|Uncommon|Rare|Rare Holo)$/.test(c.rarity))||l.find(c=>!c.set.ja&&c.img)||l[0]};
-function caught(){ // Pokémon number: [the rarest card you have of it, how many]
+function caught(l=''){ // Pokémon number: [the rarest card you have of it, how many]
   const m=new Map;
-  for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))for(const c of byId.get(s)||[])if(c.mons.length){const n=owned(c);if(n)for(const k of c.mons){const h=m.get(k);if(!h)m.set(k,[c,n]);else{h[1]+=n;if((RARE[rare(c)]?.[0]||0)>(RARE[rare(h[0])]?.[0]||0))h[0]=c}}}
+  for(const s of new Set([...Object.keys(saved),...Object.keys(busy),...Object.keys(wait4)]))if(!l||setOf.get(s)?.lang===l)for(const c of byId.get(s)||[])if(c.mons.length){const n=owned(c);if(n)for(const k of c.mons){const h=m.get(k);if(!h)m.set(k,[c,n]);else{h[1]+=n;if((RARE[rare(c)]?.[0]||0)>(RARE[rare(h[0])]?.[0]||0))h[0]=c}}}
   return m;
 }
 const inReg=(m,r)=>{let n=0;for(const k of m.keys())if(k>=r.a&&k<=r.z)n++;return n};
@@ -603,7 +616,8 @@ function paintDexes(m){
   if(!$('dexes').firstChild)$('dexes').innerHTML=REGIONS.map((r,i)=>`<li><button type="button" data-go="dex-${r.id}" style="${paint(r.col)};--x:${[6,36.5,67][i%3]}%"><span class="tab">${r.a} to ${r.z}</span><b>${r.name}</b><small><span class="n"></span></small><span class="bar" hidden><i></i></span></button></li>`).join('');
   REGIONS.forEach((r,i)=>{const b=$('dexes').children[i].firstChild,t=r.z-r.a+1,g=inReg(m,r),e=b.querySelector('.bar');b.querySelector('.n').textContent=g?`${g.toLocaleString()} of ${t.toLocaleString()}`:`${t.toLocaleString()} Pokémon`;e.hidden=!g;e.firstChild.style.width=g/t*100+'%'});
 }
-function drawDex(m=caught()){
+function drawDex(m=caught(pageLang)){
+  $('dlang').innerHTML=langSeg(myLangs,pageLang);
   const words=monKey($('q').value).split(' ').filter(Boolean),t=reg.z-reg.a+1,g=inReg(m,reg);
   $('dtitle').textContent=reg.name;$('dfill').style.width=g/t*100+'%';
   const l=[];for(let n=reg.a;n<=reg.z;n++){const k=' '+monKey(dex[n-1]);if((!dhave||m.has(n)===(dhave==='y'))&&words.every(w=>/^\d+$/.test(w)?+w===n:k.includes(' '+w)))l.push(n)}
@@ -658,7 +672,7 @@ function takeLink(text){ // keeps a friend's list; a newer one from the same nam
   let h=5381;for(const c of norm(o.name)||d)h=h*33+c.charCodeAt(0)>>>0;const id=h.toString(36);
   T.pals=[{id,d},...T.pals.filter(p=>p.id!==id)].slice(0,30);keepT();return id;
 }
-const swapGrid=(l,k,from)=>{const n=tradeAll[k]?l.length:Math.min(l.length,60);return `<ul class="swap" data-l="${k}">${l.slice(0,n).map((c,i)=>`<li><div class="frame"><button type="button" class="pc${artOK?' pic':''}" data-i="${from+i}" aria-label="${esc(c.name)}, ${esc(c.set.name)} number ${esc(c.n)}" style="${tint(c)}"><b>${esc(c.name)}</b><span><i class="long">${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}</div><p><span>${esc(c.set.code||short(c.set))} ${esc(c.n)}</span>${esc(c.name)}</p></li>`).join('')}</ul>${n<l.length?`<button type="button" class="wide" data-more="${k}">Show all ${l.length.toLocaleString()}</button>`:''}`};
+const swapGrid=(l,k,from)=>{const n=tradeAll[k]?l.length:Math.min(l.length,60);return `<ul class="swap" data-l="${k}">${l.slice(0,n).map((c,i)=>`<li><div class="frame"><button type="button" class="pc${artOK?' pic':''}" data-i="${from+i}" aria-label="${esc(c.name)}, ${esc(c.set.name)} number ${esc(c.n)}" style="${tint(c)}"><b>${esc(c.name)}</b><span><i class="long">${esc(c.n)}</i></span>${artOK?`<img loading="lazy" alt="" ${pic(c,'small')}>`:''}${pumpkin(c)}</button>${mark(c)}</div><p><span>${esc(c.set.code||short(c.set))} ${esc(c.n)}${c.set.ja?', '+LNAME[c.set.lang]:''}</span>${esc(c.name)}</p></li>`).join('')}</ul>${n<l.length?`<button type="button" class="wide" data-more="${k}">Show all ${l.length.toLocaleString()}</button>`:''}`};
 const cardsN=n=>`${n.toLocaleString()} ${n===1?'card':'cards'}`;
 let swap=null; // cards ticked as swapped, each with 'get' or 'give'
 const paintSwap=()=>{
@@ -678,7 +692,7 @@ function finishSwap(){
   clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,10000);
 }
 function drawStats(){
-  const l=stock(),box=$('trade');if(!l.length){box.innerHTML='<h2>My stats</h2><p>Add some cards and their stats show up here.</p>';tradeDrawn='';return}
+  const every=stock(),ls=LANGS.map(x=>x[0]).filter(k=>every.some(c=>c.set.lang===k));if(!ls.includes(pageLang))pageLang='';const l=pageLang?every.filter(c=>c.set.lang===pageLang):every,box=$('trade');if(!l.length){box.innerHTML='<h2>My stats</h2><p>Add some cards and their stats show up here.</p>';tradeDrawn='';return}
   let all=0;const art=new Map,mon=new Map,per=new Map;
   for(const c of l){all+=owned(c);per.set(c.set,(per.get(c.set)||0)+1);if(c.artist)art.set(c.artist,(art.get(c.artist)||0)+1);for(const m of c.mons)mon.set(m,(mon.get(m)||0)+1)}
   const top=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n),N=n=>n.toLocaleString(),done=[...per].filter(([s,n])=>n>=s.count).length;
@@ -694,8 +708,8 @@ function drawStats(){
       +`<svg id="grow" viewBox="0 0 600 130" preserveAspectRatio="none" role="img" aria-label="From ${N(pts[0][1])} cards on ${day(pts[0][0])} to ${N(all)} now"><path d="M0 130L${line}L600 130z" fill="#ffd166" opacity=".18"/><path d="M${line}" fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="ends"><span>${day(pts[0][0])}: ${N(pts[0][1])}</span><span>Now: ${N(all)}</span></div>`;
   }
   hits=[...l].sort((a,b)=>byRare(a,b)).slice(0,6);
-  const html=`<h2>My stats</h2><dl class="tiles">${[['cards',N(all)],['different cards',N(l.length)],[`of ${N(dex.length)} Pokémon`,N(mon.size)],[done?`sets started, ${N(done)} finished`:'sets started',N(per.size)]].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
-<h3>How it’s growing</h3>${grow}<h3>Your rarest cards</h3>${swapGrid(hits,'top',0)}${mons.length?`<h3>Most collected Pokémon</h3>${rank(mons.map(([m,n])=>[dex[m-1],`${N(n)} different`,n/mons[0][1]*100,'mon-'+m]))}`:''}${near.length?`<h3>Closest to finished</h3>${rank(near.map(([s,n])=>[short(s),`${n} of ${s.count}`,n/s.count*100,'set-'+s.id]))}`:''}${arts.length?`<h3>Top illustrators</h3>${rank(arts.map(([a,n])=>[a,`${N(n)} different`,n/arts[0][1]*100]))}`:''}`;
+  const html=`<h2>My stats</h2>${langSeg(ls,pageLang)}<dl class="tiles">${[['cards',N(all)],['different cards',N(l.length)],[`of ${N(dex.length)} Pokémon`,N(mon.size)],[done?`sets started, ${N(done)} finished`:'sets started',N(per.size)]].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
+${pageLang?'':`<h3>How it’s growing</h3>${grow}`}<h3>Your rarest cards</h3>${swapGrid(hits,'top',0)}${mons.length?`<h3>Most collected Pokémon</h3>${rank(mons.map(([m,n])=>[dex[m-1],`${N(n)} different`,n/mons[0][1]*100,'mon-'+m]))}`:''}${near.length?`<h3>Closest to finished</h3>${rank(near.map(([s,n])=>[short(s),`${n} of ${s.count}`,n/s.count*100,'set-'+s.id]))}`:''}${arts.length?`<h3>Top illustrators</h3>${rank(arts.map(([a,n])=>[a,`${N(n)} different`,n/arts[0][1]*100]))}`:''}`;
   if(html!==tradeDrawn){tradeDrawn=html;box.innerHTML=html}
 }
 function drawTrade(){
@@ -726,6 +740,7 @@ function drawTrade(){
   const can=!own1&&secs[0][0]==='get'&&secs.length===3&&secs.some(x=>x[2].length);if(!can)swap=null;
   if(can&&!swap)html+='<button type="button" class="wide" id="tswap">We swapped cards</button>';
   if(swap)html+='<p class="soft">Tick what you got and what you gave. Cards you got are added as plain when there is a plain version. To change that, open the card afterwards.</p>';
+  {const ls=LANGS.map(x=>x[0]).filter(k=>secs.some(x=>x[2].some(c=>c.set.lang===k)));if(!ls.includes(pageLang))pageLang='';html+=langSeg(ls,pageLang);if(pageLang)for(const x of secs)x[2]=x[2].filter(c=>c.set.lang===pageLang)}
   hits=[];html+=secs.filter(x=>x[2].length||x[3]).map(([k,t,l,none])=>{const from=hits.length;hits=hits.concat(l);return `<h3>${t}</h3>${l.length?`<p class="soft">${cardsN(l.length)}</p>${swapGrid(l,k,from)}`:`<p class="soft">${none}</p>`}`}).join('');
   if(swap)html+='<div id="swapbar"><span id="swapsay" role="status"></span><button type="button" id="swapno">Cancel</button><button type="button" id="swapok">Save trade</button></div>';
   else if(!own1)html+=`<div class="two" style="margin-top:34px"><button type="button" class="go" data-go="trade">Send my list back</button><button type="button" id="tdrop">Delete this list</button></div>`;
@@ -747,7 +762,8 @@ async function shareTrade(copy){
 }
 $('trade').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go)go(b.dataset.go);else if(b.dataset.more){tradeAll[b.dataset.more]=1;const y=scrollY;drawTrade();scrollTo(0,y)}
+  if(b.closest('[data-langs]')){pageLang=b.dataset.k;drawTrade()}
+  else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.more){tradeAll[b.dataset.more]=1;const y=scrollY;drawTrade();scrollTo(0,y)}
   else if(b.dataset.i&&swap){const c=hits[+b.dataset.i];swap.has(c)?swap.delete(c):swap.set(c,b.closest('.swap').dataset.l==='give'?'give':'get');paintSwap()}
   else if(b.dataset.i)open(+b.dataset.i);
   else if(b.id==='tswap'){swap=new Map;drawTrade()}
@@ -763,6 +779,7 @@ $('trade').addEventListener('input',e=>{if(e.target.id!=='tpaste')return;const v
 const inList=()=>!!(cur||col||mine); // a set, a collection or my stock: there the bottom buttons arrange the list
 function find(keep){
   if(reg){drawDex();return}if(trading){drawTrade();return}
+  if(!inList()&&!adding){const t=$('q').value,l=/[\uac00-\ud7af]/.test(t)?'ko':/[\u3040-\u30ff]/.test(t)?'ja':'';if(l)setLang(l)} // typed in Korean or Japanese: look there
   const y=scrollY,had=shown;$('title').className=cur||col?'set':'';$('title').textContent=mine?'My stock':cur?cur.name:col?col.name:'All sets';
   for(const [i,k] of[['byname','name'],['bynum','number']]){$(i).setAttribute('aria-current',inList()&&sort===k||k==='number'&&!sort&&!!cur?'true':'false');if(inList())$(i).setAttribute('aria-label','Sort by '+k);else $(i).removeAttribute('aria-label')}
   $('byrare').setAttribute('aria-current',sort==='rarity');
@@ -772,11 +789,13 @@ function find(keep){
   if(!cards){$('list').textContent='';if(failed)$('status').textContent='The card list didn’t load. Check your connection and reopen the page.';return}
   const words=norm($('q').value).split(' ').filter(Boolean),text=words.join(' '),all=mine?cards.filter(c=>(saved[c.set.id]||busy[c.set.id]||wait4[c.set.id])&&owned(c)):null;if(only&&!all?.some(c=>c.set.id===only))only='';
   const setHits=findSets(words,text);$('sethits').hidden=!setHits.length;$('sethits').innerHTML=setHits.map((s,i)=>divider(s,i)).join('');
-  const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)&&(!inPlace||isAt(c,inPlace))):cur?(byId.get(cur.id)||[]).filter(c=>!have||(owned(c)>0)===(have==='y')):cards.filter(c=>c.set.ja===(lang==='ja')),found=[];
-  if(mine){lastOwners=owners();const have=new Set(all.map(c=>c.set));$('insets').innerHTML='<option value="">Any set</option>'+sets.filter(s=>have.has(s)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('insets').value=only;$('filter').hidden=!all.length;
+  const pool=col?members(col).filter(c=>!have||(owned(c)>0)===(have==='y')):mine?all.filter(c=>(!ver||owned(c,ver))&&(!only||c.set.id===only)&&(!onlyLang||c.set.lang===onlyLang)&&(!inPlace||isAt(c,inPlace))):cur?(byId.get(cur.id)||[]).filter(c=>!have||(owned(c)>0)===(have==='y')):cards.filter(c=>c.set.lang===lang),found=[];
+  if(mine){lastOwners=owners();const have=new Set(all.map(c=>c.set)),ls=LANGS.filter(([k])=>[...have].some(s=>s.lang===k));if(!ls.some(([k])=>k===onlyLang))onlyLang='';$('inlang').hidden=ls.length<2;$('inlang').innerHTML='<option value="">Any language</option>'+ls.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('inlang').value=onlyLang;$('insets').innerHTML='<option value="">Any set</option>'+sets.filter(s=>have.has(s)&&(!onlyLang||s.lang===onlyLang)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('insets').value=only;$('filter').hidden=!all.length;
     if(inPlace&&inPlace!=='none'&&!places.list.some(p=>p.id===inPlace))inPlace='';const many=i=>all.filter(c=>isAt(c,i)).length.toLocaleString();
     $('inplace').hidden=!places.list.length;if(!places.list.length)inPlace='';$('inplace').innerHTML='<option value="">Any place</option>'+places.list.map(p=>`<option value="${p.id}">${esc(p.name)} (${many(p.id)})</option>`).join('')+`<option value="none">No place yet (${many('none')})</option>`;$('inplace').value=inPlace}
+  const typed=$('q').value.trim().replace(/\s+/g,''),own1=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(typed); // a name typed the way the card prints it
   for(const c of pool){
+    if(own1){if(c.local&&c.local.replace(/\s+/g,'').toLowerCase().includes(typed.toLowerCase()))found.push([0,c]);continue}
     let score=0,ok=true;
     for(const w of words){
       const m=w.match(/^([a-z]*\d+[a-z]?)\/([a-z]*\d+)$/);
@@ -808,14 +827,17 @@ function more(){
   shown+=next.length;refresh();
 }
 // Pictures come from TCGdex, with Scrydex as the backup when one is missing or fails to load
-const spare=(c,z)=>`https://images.scrydex.com/pokemon/${encodeURIComponent((c.set.src||c.set.id)+'-'+c.pid)}/${z}`,where=c=>(c.set.ja?'':'en/')+c.img,big=c=>c.img?`https://assets.tcgdex.net/${where(c)}/high.webp`:spare(c,'large'),art=c=>c.img?`https://assets.tcgdex.net/${where(c)}/low.webp`:spare(c,'small');
+const spare=(c,z)=>`https://images.scrydex.com/pokemon/${encodeURIComponent((c.set.src||c.set.id)+'-'+c.pid)}/${z}`,where=c=>(c.set.ja?'':'en/')+c.img;
+// Outside English a picture can come from a few places, so its address starts with a letter for the site it is on
+const SITE={s:(x,b)=>`https://images.scrydex.com/pokemon/${x}/${b?'large':'small'}`,g:(x,b)=>`https://tcgplayer-cdn.tcgplayer.com/product/${x}_${b?'in_1000x1000':'in_400x400'}.jpg`,p:x=>`https://www.pokemon-card.com/assets/images/card_images/large/${x}.jpg`,k:x=>`https://cards.image.pokemonkorea.co.kr/data/wmimages/${x}`,'-':()=>'data:,'};
+const from1=(c,b)=>c.img==='-'?SITE['-']():c.img[1]===':'?SITE[c.img[0]](c.img.slice(2),b):c.img?`https://assets.tcgdex.net/${where(c)}/${b?'high':'low'}.webp`:spare(c,b?'large':'small'),big=c=>from1(c,1),art=c=>from1(c);
 // Trick or Trade cards borrow the regular card's picture, so the app draws a pumpkin where the real stamp is
 const pumpkin=c=>/^tot/.test(c.set.id)?'<em class="pump"></em>':'';
-const pic=(c,z)=>`src="${esc(z==='large'?big(c):art(c))}"${c.img?` data-spare="${esc(spare(c,z))}"`:''}`;
+const pic=(c,z)=>`src="${esc(z==='large'?big(c):art(c))}"${c.img&&(!c.set.ja||c.set.src)&&c.img[1]!==':'&&c.img!=='-'?` data-spare="${esc(spare(c,z))}"`:''}`;
 document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')return;if(m.dataset.spare){m.src=m.dataset.spare;delete m.dataset.spare;return}m.parentNode?.classList.remove('pic');m.remove()},true);
 function open(i){
   at=i;const c=hits[i];
-  const rows=[['Set',`${short(c.set)} (${c.set.ja?'Japanese, ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',rare(c)==='MEGA_ATTACK_RARE'?'Mega Attack Rare':rare(c)],['Artist',c.artist]].filter(r=>r[1]);
+  const rows=[['Set',`${short(c.set)} (${c.set.ja?LNAME[c.set.lang]+', ':''}${c.set.date.slice(0,4)})`],['On the card',c.local],['Kind',[KIND[c.k],...c.sub].join(', ')],['Type',c.types.join(', ')],['HP',c.hp],['Attacks',c.att.map(a=>a[0]+(a[1]?' '+a[1]:'')).join(', ')],['Rarity',rare(c)==='MEGA_ATTACK_RARE'?'Mega Attack Rare':rare(c)],['Artist',c.artist]].filter(r=>r[1]);
   const url=big(c),vs=versionsOf(c),more4=['n','h','r',...c.worlds,'x'].filter(v=>!vs.includes(v));
   const line=v=>`<li data-v="${esc(v)}"><span>${esc(vname(v))}</span><span class="count"><button type="button" data-d="-1" aria-label="Remove one ${esc(vname(v))}">−</button><output>0</output><button type="button" data-d="1" aria-label="Add one ${esc(vname(v))}">+</button></span></li>`;
   $('card').innerHTML=`<div class="top${PLAIN.test(c.rarity)?'':' foil'}" style="${tint(c)}"><h2 id="cname">${esc(c.name)}</h2><p>${esc(printed(c).join(''))}</p><button type="button" class="x shut" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div><div class="body">${artOK?`<div class="frame wide"><img class="big" alt="${esc(c.name)} card" ${pic(c,"large")}>${pumpkin(c)}</div>`:""}<ul class="vers">${vs.map(line).join("")}${more4.length?`<li id="also"><button type="button" class="other">I have a different version</button></li>`:""}<li id="spot" hidden><span>Kept in</span><button type="button" data-spot></button></li></ul><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='Rarity'?mark(c):''}${esc(r[1])}</dd>`).join('')}</dl><div class="act"><button type="button" class="main" data-cols>Add to a collection</button><a href="${esc(url)}" target="_blank" rel="noopener">See card picture</a><button type="button" data-go="-1"${i?'':' disabled'}>Previous</button><button type="button" data-go="1"${i<hits.length-1?'':' disabled'}>Next</button><button type="button" class="shut">Close</button></div><button type="button" class="wrong">Something’s wrong with this card</button></div>`;
@@ -831,17 +853,22 @@ async function get(f,size){
   return JSON.parse(await new Blob(parts).text());
 }
 async function start(kept){
-  const first=get('cards-new.json',238240),later=get('cards-old.json'),last=get('cards-ja.json');first.catch(()=>{});later.catch(()=>{});last.catch(()=>{}); // recent sets first, so they open without waiting for the rest
+  const first=get('cards-new.json',238240),later=get('cards-old.json');first.catch(()=>{});later.catch(()=>{}); // recent sets first, so they open without waiting for the rest
   try{
-    const [en,ja,mons,wd]=await Promise.all([get('sets.json'),get('sets-ja.json'),get('dex.json').catch(()=>[]),get('worlds.json').catch(()=>null)]),jaFrom=en.length;
-    sets=[...en,...ja].map((x,i)=>({ja:i>=jaFrom,src:x[7],id:x[0],name:x[1],series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]==='Base'?'Base Set':x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));
+    const [mons,wd,...by]=await Promise.all([get('dex.json').catch(()=>[]),get('worlds.json').catch(()=>null),...LANGS.map(([l])=>get(l==='en'?'sets.json':`sets-${l}.json`).catch(e=>{if(l==='en')throw e;return []}))]),from={};
+    let at0=0;LANGS.forEach(([l],i)=>{from[l]=at0;at0+=by[i].length});
+    sets=LANGS.flatMap(([l,t],i)=>by[i].map(x=>[l,t,x])).map(([l,t,x],i)=>({lang:l,ja:l!=='en',src:x[7],extra:x[8],id:x[0],name:l==='en'?x[1]:`${x[1]} (${t})`,series:x[2],total:x[3],date:x[4],code:x[5],count:x[6],key:norm(x[1]==='Base'?'Base Set':x[1]),lc:x[5].toLowerCase(),col:[TABS[i%TABS.length],INK]}));setOf=new Map(sets.map(s=>[s.id,s]));
     if(wd)worlds=wd;dex=mons;mons.forEach((n,i)=>dexKey.set(monKey(n),i+1));$('dexhome').hidden=!dex.length;
     drawHome();drawPins();drawCols();route();
     if(kept){$('q').value=kept.q||'';type=kept.type||'';add1=kept.add1||'n';ver=kept.ver||'';only=kept.only||''}
     const norm1=once(norm),art1=once(x=>norm(x).replace(/[/]/g,' ')),name1=once(x=>norm1(x).replace('porygon z','porygonz').replace(/\//g,' ')),mons1=once(monsIn),pack=(l,from=0)=>l.map(x=>({set:sets[from+x[0]],n:x[1],num:num(x[1]),name:x[2],key:name1(x[2]),k:x[3],kind:x[3]==='T'?'Trainer':x[3]==='E'?'Energy':'',types:x[4],sub:x[5],hp:x[6],rarity:x[7],artist:x[8],akey:art1(x[8]),att:x[9],img:x[10],v:x[11].split(','),pid:from?x[1]:x[12]||x[1],local:from?x[12]:'',of:x[13],worlds:from?[]:(worlds.cards[sets[x[0]].id+'/'+x[1]]||[]).map(d=>'x:'+d),league:x[14]==='isleague',stamps:x[14]&&x[14]!=='isleague'?x[14].split(',').map(d=>'x:'+d):[]}));
     const used=new Set,take=(l,from)=>{const a=pack(l,from);for(const c of a){let l=byId.get(c.set.id);if(!l)byId.set(c.set.id,l=[]);c.id=used.has(c.set.id+'/'+c.n)?c.pid:c.n;used.add(c.set.id+'/'+c.id);l.push(c);c.mons=c.k==='P'?mons1(c.name):[];for(const n of c.mons){if(!byMon.has(n))byMon.set(n,[]);byMon.get(n).push(c)}if(c.of)twins.set(c.of,[...(twins.get(c.of)||[]),c])}cards=(cards||[]).concat(a);refresh()};
     take(await first);if(!$('cards').hidden)find();
-    const more2=await later;take(more2);take(await last,jaFrom);whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true);return;
+    const more2=await later;take(more2);enDone=true;
+    const ready=()=>{whole=enDone&&!coming;memo.clear();sugs=null;refresh();if(!$('cards').hidden){if($('card').open)lastOwners='';else find(true)}};
+    bringLang=async l=>{coming++;whole=false;refresh();try{take(await get(`cards-${l}.json`),from[l])}finally{coming--;ready()}};
+    for(let i=0;i<600&&state==='loading';i++)await new Promise(r=>setTimeout(r,50));
+    catchUp();if(cur)need(cur.lang);if(!coming){whole=true;memo.clear();refresh();if(!$('cards').hidden&&!(cur&&sets.indexOf(cur)<RECENT)&&!$('card').open)find(true)}if(trading)drawTrade();return;
   }catch(e){failed=true;if(!sets.length){$('home').insertAdjacentHTML('beforeend','<p>The sets didn’t load. Check your connection and reopen the page.</p>');return}}
   if(!$('cards').hidden)find();
 }
@@ -858,10 +885,10 @@ for(const [i,k,m] of[['byname','name','search'],['bynum','number','numeric']])$(
 });
 $('byrare').addEventListener('click',()=>{sort=sort==='rarity'?'':'rarity';find();scrollTo(0,0)}); // rarest first
 $('back').addEventListener('click',()=>go(col?.mon&&dexFrom?'dex-'+dexFrom:trading==='*stats'?'stock':trading&&trading!=='home'?'trade':''));$('dexrow').addEventListener('click',()=>{dexOpen=!dexOpen;$('dexrow').setAttribute('aria-expanded',dexOpen);$('dexes').hidden=!dexOpen;$('dexrow').closest('.era').classList.toggle('on',dexOpen);refresh()});
-$('card').addEventListener('close',refresh);$('dhave').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dhave=b.dataset.k;drawDex()}});$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(b)go('mon-'+b.dataset.mon)});
+$('card').addEventListener('close',refresh);$('dlang').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pageLang=b.dataset.k;drawDex()}});$('dhave').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dhave=b.dataset.k;drawDex()}});$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-mon]');if(b)go('mon-'+b.dataset.mon)});
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b)fold(+b.dataset.era,b.getAttribute('aria-expanded')==='false')});
 $('allmine').addEventListener('click',()=>{allMine=!allMine;refresh()});$('hiscan').addEventListener('click',()=>$('dockscan').click());
-$('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.ja?'ja':'en');go('search');$('q').value=v;find()});
+$('wide').addEventListener('click',()=>{const v=$('q').value;if(cur)setLang(cur.lang);go('search');$('q').value=v;find()});
 $('star').addEventListener('click',()=>{if(!cur)return;pins=pins.includes(cur.id)?pins.filter(x=>x!==cur.id):[...pins,cur.id];keepPins()});
 $('findset').addEventListener('click',()=>{ask('search');$('q').placeholder='Set name or code'});
 $('sethits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('set-'+b.dataset.set)});
@@ -873,6 +900,7 @@ $('list').addEventListener('mousedown',e=>{if(e.target.closest('.plus')&&documen
 $('toast').lastChild.addEventListener('click',()=>{undo?.();undo=null;$('toast').hidden=true});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){add1=b.dataset.k;for(const x of $('mode').children)x.setAttribute('aria-pressed',x===b)}});
 $('ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ver=b.dataset.k;find()}});
+$('inlang').addEventListener('change',()=>{onlyLang=$('inlang').value;if(only&&setOf.get(only)?.lang!==onlyLang&&onlyLang)only='';find()});
 $('inplace').addEventListener('change',()=>{inPlace=$('inplace').value;find()});
 $('scanplace').addEventListener('change',()=>{scanTo=$('scanplace').value});
 $('tools').addEventListener('click',e=>{
@@ -911,26 +939,27 @@ let stream=null,brains={},scannables={},shots=[],shotId=0,fixing=null;
 const card=(s,n)=>byId.get(s)?.find(c=>c.id===n);
 const say=t=>$('say').textContent=t;
 // English and Japanese cards have a matcher each, so the same picture in the other language never gets in the way
-const speaks=v=>v==='ja'||sets.find(s=>s.id===v)?.ja?'ja':'en';
+const speaks=v=>v&&LNAME[v]?v:setOf.get(v)?.lang||'en';
 function think(l){
+  need(l);
   if(brains[l])return brains[l];
   const brain=brains[l]=new Worker('scan-worker.js');
   brain.onmessage=({data:m})=>{
     if(m.type==='ready'){scannables[l]=m.sets;fillSets();if(!shots.length)say('Fit the card in the frame and tap');return}
     const s=shots.find(x=>x.id===m.id);
     if(m.type==='error'){if(s){s.state='ask';s.hits=[];drawShot(s)}say('The scanner didn’t load. Check your connection, then reopen it.');brain.terminate();brains[l]=null;return}
-    if(s)settle(s,m);
+    if(s)Promise.resolve(need(l)).then(()=>settle(s,m));
   };
   brain.onerror=()=>{say('The scanner didn’t start. Reopen the app and try again.');brains[l]=null};
   brain.postMessage({type:'load',lang:l});return brain;
 }
 const copies=id=>(byId.get(id)||[]).some(c=>c.of); // a set of reprints: scanned as the originals, then swapped
 function fillSets(start){
-  const keep=start??$('scanset').value,list=(any,name,ja)=>`<optgroup label="${name}"><option value="${any}">Any ${name} set</option>${sets.filter(s=>s.ja===ja&&(!scannables[ja?'ja':'en']||scannables[ja?'ja':'en'].includes(s.id)||copies(s.id))).map(s=>`<option value="${esc(s.id)}">Only ${esc(short(s))}</option>`).join('')}</optgroup>`;
-  const two=[list('','English',false),list('ja','Japanese',true)];$('scanset').innerHTML=(lang==='ja'?two.reverse():two).join('');
-  $('scanset').value=keep;if($('scanset').value!==keep)$('scanset').value=lang==='ja'?'ja':'';
+  const keep=start??$('scanset').value,list=([l,name])=>`<optgroup label="${name}"><option value="${l==='en'?'':l}">Any ${name} set</option>${sets.filter(s=>s.lang===l&&(!scannables[l]||scannables[l].includes(s.id)||copies(s.id))).map(s=>`<option value="${esc(s.id)}">Only ${esc(short(s))}</option>`).join('')}</optgroup>`;
+  $('scanset').innerHTML=[...LANGS].sort((a,b)=>(b[0]===lang)-(a[0]===lang)).map(list).join('');
+  $('scanset').value=keep;if($('scanset').value!==keep)$('scanset').value=lang==='en'?'':lang;
 }
-$('scanset').addEventListener('change',()=>{const l=speaks($('scanset').value);setLang(l);if(!scannables[l])say('Getting the '+(l==='ja'?'Japanese':'English')+' cards ready…');think(l)});
+$('scanset').addEventListener('change',()=>{const l=speaks($('scanset').value);setLang(l);if(!scannables[l])say(`Getting the ${LNAME[l]} cards ready…`);think(l)});
 // Under the phone's light the foil part of a reverse holo goes dark while its picture doesn't. 'r' reverse, 'n' not, '' can't tell
 const shine=f=>{if(!f)return '';const [a,b,c]=[...f].sort((x,y)=>x-y);return a<.62&&b<.72?'r':a>=.88&&c<=1.3?'n':''};
 function version(c,dim,look,lit){
@@ -1071,7 +1100,7 @@ function drawShot(s){
 const canvas=()=>{const c=document.createElement('canvas');c.width=310;c.height=433;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.fillStyle='#808080';x.fillRect(0,0,310,433);return [c,x]};
 async function send(pic,views,lit,more){
   const s={id:++shotId,pic,lit,state:'busy'};shots.unshift(s);drawShot(s);
-  let set=$('scanset').value;const l=speaks(set);if(set==='ja')set='';if(copies(set)){s.pack=set;set=''}if(more)await more(views);
+  let set=$('scanset').value;const l=speaks(set);if(LNAME[set])set='';if(copies(set)){s.pack=set;set=''}if(more)await more(views);
   think(l).postMessage({id:s.id,set,views,frames:!!more},views);
   // old finished shots leave the strip so long sessions stay quick
   while(shots.length>60){const i=shots.findLastIndex(x=>x.state==='done');if(i<0)break;shots[i].li.remove();shots.splice(i,1)}
@@ -1108,7 +1137,7 @@ async function camOn(){
 function camOff(){camTry++;stream?.getTracks().forEach(t=>t.stop());stream=null;lit=false;$('cam').srcObject=null}
 function openScan(){
   if(!cards||state!=='ready')return;
-  fillSets(cur&&!mine?cur.id:lang==='ja'?'ja':'');modes();drawScanTo();const l=speaks($('scanset').value);
+  fillSets(cur&&!mine?cur.id:lang==='en'?'':lang);modes();drawScanTo();const l=speaks($('scanset').value);
   $('scan').showModal();$('shoot').disabled=true;if(!scannables[l])say('Getting the scanner ready…');think(l);camOn();
 }
 function openFix(s){
@@ -1225,7 +1254,7 @@ function bringIn(d){
     if(!n&&!got.length&&!stars.length&&!pl.list.length)return 'That backup is empty, so nothing changed.';
     // counts in the file win; cards that are only on this phone stay
     for(const s in clean)wait4[s]=mix(wait4[s],clean[s]);for(const s in clean)flush(s);
-    refresh();return `Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
+    catchUp();refresh();return `Restored ${n.toLocaleString()} cards${got.length?` and ${got.length} ${got.length===1?'collection':'collections'}`:''}.`;
 }
 // Google Drive backup. The app has no server: Google sends this page a one-hour key that only opens files the app itself made.
 // The key can be renewed without asking, but only by a quick trip to Google's page, so that happens when the app opens or on a tap.
@@ -1338,7 +1367,7 @@ if(CLIENT_ID&&!window.claude){
 }
 if(!window.claude){
   navigator.storage?.persist?.().catch(()=>{});
-  addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-pins'){readPins();drawPins()}if(e.key==='card-places'){readPlaces();drawScanTo();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());refresh()}});
+  addEventListener('storage',e=>{if(e.key==='card-collections'){readCols();drawCols();refresh()}if(e.key==='card-pins'){readPins();drawPins()}if(e.key==='card-places'){readPlaces();drawScanTo();refresh()}if(e.key==='card-stock'){for(const s in saved)delete saved[s];Object.assign(saved,local());catchUp();refresh()}});
   if('serviceWorker' in navigator)(async()=>{for(let i=0;i<100&&!whole&&!failed&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,200));return navigator.serviceWorker.register('sw.js').then(r=>{
     if(r.waiting&&navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});r.waiting.postMessage('update')}
   })})().catch(()=>{});

@@ -16,6 +16,20 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## PTCG-database
+
+Used for the Japanese, Korean and Traditional Chinese card lists (https://github.com/type-null/PTCG-database).
+
+MIT License
+
+Copyright (c) 2025 Weihang Ren
+
+The permission and warranty text is the same as under TCGdex above.
+
+## TCGCSV
+
+Used for the English names, numbers and versions of Japanese cards (https://tcgcsv.com).
+
 ## Bulbapedia
 
 The World Championship deck lists were compiled from its deck pages (https://bulbapedia.bulbagarden.net).
@@ -30,7 +44,7 @@ Used for the names, types, attacks and rarities of sets up to Delta Reign (Novem
 
 ## Card pictures
 
-Loaded from TCGdex and Scrydex when the app runs. They are not stored in this repository.
+Loaded from TCGdex, Scrydex, TCGplayer and the official Japanese and Korean card sites when the app runs. They are not stored in this repository.
 
 ## Fonts
 
